@@ -8,6 +8,7 @@
   let animFrameId = null;
   let isAutoRotating = true;
   let isWireframe = false;
+  let isExploded = false;
   let isDragging = false;
   let prevMouse = { x: 0, y: 0 };
   let targetRotX = 0.35;
@@ -101,6 +102,7 @@
 
     // Control buttons
     const autoBtn = document.getElementById('btn3dAutoRotate');
+    const explodeBtn = document.getElementById('btn3dExplode');
     const wireBtn = document.getElementById('btn3dWireframe');
     const resetBtn = document.getElementById('btn3dReset');
 
@@ -108,6 +110,13 @@
       autoBtn.addEventListener('click', () => {
         isAutoRotating = !isAutoRotating;
         autoBtn.classList.toggle('active', isAutoRotating);
+      });
+    }
+
+    if (explodeBtn) {
+      explodeBtn.addEventListener('click', () => {
+        isExploded = !isExploded;
+        explodeBtn.classList.toggle('active', isExploded);
       });
     }
 
@@ -124,6 +133,8 @@
         targetRotX = 0.35;
         targetRotY = 0.5;
         targetZoom = 6.2;
+        isExploded = false;
+        if (explodeBtn) explodeBtn.classList.remove('active');
       });
     }
 
@@ -153,6 +164,17 @@
       }
       currentGroup.rotation.y += (targetRotY - currentGroup.rotation.y) * 0.12;
       currentGroup.rotation.x += (targetRotX - currentGroup.rotation.x) * 0.12;
+      currentGroup.children.forEach((child) => {
+        if (child.userData && child.userData.basePos && child.userData.explodeOffset) {
+          const factor = isExploded ? 1 : 0;
+          const tx = child.userData.basePos.x + child.userData.explodeOffset.x * factor;
+          const ty = child.userData.basePos.y + child.userData.explodeOffset.y * factor;
+          const tz = child.userData.basePos.z + child.userData.explodeOffset.z * factor;
+          child.position.x += (tx - child.position.x) * 0.12;
+          child.position.y += (ty - child.position.y) * 0.12;
+          child.position.z += (tz - child.position.z) * 0.12;
+        }
+      });
     }
     if (camera) {
       camera.position.z += (targetZoom - camera.position.z) * 0.12;
@@ -520,34 +542,46 @@
       }
 
       case 'mouse': {
-        // Ergonomic Computer Mouse
-        addBox(g, 1.5, 0.55, 2.5, 0, 0, 0, mat(0x1e293b, 0.3, 0.4));
-        addBox(g, 1.38, 0.22, 2.2, 0, 0.32, 0.05, mat(0x334155, 0.35, 0.35));
-        addBox(g, 0.65, 0.08, 0.95, -0.36, 0.44, -0.6, mat(0x0f172a, 0.2, 0.5)); // Left click
-        addBox(g, 0.65, 0.08, 0.95, 0.36, 0.44, -0.6, mat(0x0f172a, 0.2, 0.5)); // Right click
+        // Ergonomic Computer Mouse + Internal Sensor PCB
+        addBox(g, 1.5, 0.32, 2.5, 0, -0.08, 0, mat(0x18181b, 0.3, 0.45)); // Bottom chassis
+        addBox(g, 1.1, 0.08, 1.8, 0, 0.02, 0, mat(0x15803d, 0.3, 0.5)); // Internal Green PCB
+        addBox(g, 0.35, 0.12, 0.35, 0, 0.08, 0, mDarkChip); // Optical sensor chip
+        addBox(g, 1.38, 0.24, 2.2, 0, 0.28, 0.05, mat(0x27272a, 0.35, 0.35)); // Top shell
+        addBox(g, 0.65, 0.08, 0.95, -0.36, 0.44, -0.6, mat(0x09090b, 0.2, 0.5)); // Left click
+        addBox(g, 0.65, 0.08, 0.95, 0.36, 0.44, -0.6, mat(0x09090b, 0.2, 0.5)); // Right click
+        addBox(g, 0.08, 0.12, 0.32, -0.76, 0.1, -0.2, mat(0x38bdf8, 0.4, 0.3)); // Side thumb btn 1
+        addBox(g, 0.08, 0.12, 0.32, -0.76, 0.1, 0.22, mat(0x38bdf8, 0.4, 0.3)); // Side thumb btn 2
         const wheel = addCyl(g, 0.14, 0.14, 0.14, 0, 0.46, -0.65, mat(0x38bdf8, 0.5, 0.3, 0x0284c7));
         wheel.rotation.z = Math.PI / 2;
-        addBox(g, 1.52, 0.06, 2.52, 0, -0.22, 0, mat(0x38bdf8, 0.5, 0.2, 0x0ea5e9)); // RGB bottom rim
+        addBox(g, 1.52, 0.05, 2.52, 0, -0.22, 0, mat(0x38bdf8, 0.5, 0.2, 0x0ea5e9)); // Underglow
         break;
       }
 
       case 'monitor': {
-        // Wide Computer Monitor
-        addBox(g, 3.8, 2.2, 0.14, 0, 0.45, 0, mat(0x0f172a, 0.4, 0.4)); // Bezel
-        addBox(g, 3.55, 1.95, 0.06, 0, 0.48, 0.06, mat(0x0284c7, 0.2, 0.15, 0x0369a1)); // Glowing Screen
+        // Wide Developer Monitor with Code Editor UI
+        addBox(g, 3.85, 2.25, 0.14, 0, 0.45, -0.02, mat(0x09090b, 0.4, 0.4)); // Rear chassis
+        addBox(g, 3.6, 2.0, 0.06, 0, 0.48, 0.06, mat(0x0f172a, 0.2, 0.2)); // Dark IDE screen
+        // Simulated syntax-highlighted code bars
+        const codeColors = [0x38bdf8, 0x10b981, 0xf59e0b, 0xa855f7, 0x38bdf8];
+        for (let i = 0; i < 6; i++) {
+          const w = 0.8 + ((i * 37) % 14) * 0.12;
+          addBox(g, w, 0.08, 0.02, -1.4 + w / 2, 1.15 - i * 0.24, 0.1, mat(codeColors[i % codeColors.length], 0.2, 0.3, codeColors[i % codeColors.length]));
+        }
         addBox(g, 0.32, 0.9, 0.22, 0, -0.8, -0.15, mSilver); // Neck
         addBox(g, 1.7, 0.1, 1.1, 0, -1.22, 0.05, mDarkChip); // Stand base
         break;
       }
 
       case 'keyboard': {
-        // Mechanical Keyboard
-        addBox(g, 4.1, 0.24, 1.55, 0, -0.1, 0, mat(0x1e293b, 0.5, 0.4));
-        addBox(g, 3.9, 0.08, 1.35, 0, 0.04, 0, mat(0x38bdf8, 0.3, 0.3, 0x0284c7)); // Backlight plate
+        // Mechanical Keyboard with Accent Keys
+        addBox(g, 4.1, 0.24, 1.55, 0, -0.1, 0, mat(0x18181b, 0.5, 0.4));
+        addBox(g, 3.9, 0.08, 1.35, 0, 0.04, 0, mat(0x38bdf8, 0.3, 0.3, 0x0284c7)); // Plate
         for (let r = 0; r < 4; r++) {
           for (let c = 0; c < 11; c++) {
             const w = (r === 3 && c === 5) ? 0.85 : 0.28;
-            addBox(g, w, 0.16, 0.24, -1.65 + c * 0.33, 0.14, -0.46 + r * 0.31, mat(0x0f172a, 0.2, 0.5));
+            const isAccent = (r === 0 && c === 0) || (r === 2 && c === 10);
+            const keyMat = isAccent ? mat(0x0284c7, 0.3, 0.4) : mat(0x09090b, 0.2, 0.5);
+            addBox(g, w, 0.16, 0.24, -1.65 + c * 0.33, 0.14, -0.46 + r * 0.31, keyMat);
           }
         }
         break;
@@ -648,6 +682,19 @@
       }
     }
 
+    // Assign explode offsets so "Ajratish" separates components cleanly in 3D
+    g.children.forEach((child, idx) => {
+      child.userData.basePos = child.position.clone();
+      const dir = child.position.clone();
+      if (dir.lengthSq() < 0.01) {
+        dir.set(0, (idx % 2 === 0 ? 1 : -1) * 0.45, 0);
+      } else {
+        dir.normalize().multiplyScalar(0.7);
+        dir.y += (idx % 3 - 1) * 0.22;
+      }
+      child.userData.explodeOffset = dir;
+    });
+
     return g;
   }
 
@@ -670,6 +717,54 @@
     const label = document.getElementById('model3dLabel');
     if (label && device && device.name) {
       label.textContent = `${device.name} — 3D Maket`;
+    }
+
+    // Agar 'models/<id>.glb' haqiqiy 3D model fayli mavjud bo'lsa, uni yuklaydi
+    if (window.location.protocol !== 'file:' && typeof THREE.GLTFLoader === 'function') {
+      const loader = new THREE.GLTFLoader();
+      const glbPath = `models/${modelType}.glb`;
+      loader.load(
+        glbPath,
+        (gltf) => {
+          const loaded = gltf.scene;
+          const box = new THREE.Box3().setFromObject(loaded);
+          const size = box.getSize(new THREE.Vector3());
+          const center = box.getCenter(new THREE.Vector3());
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          const scale = 3.2 / maxDim;
+
+          loaded.scale.setScalar(scale);
+          loaded.position.sub(center.multiplyScalar(scale));
+
+          const wrapper = new THREE.Group();
+          wrapper.add(loaded);
+
+          loaded.traverse((obj) => {
+            if (obj.isMesh) {
+              obj.userData.basePos = obj.position.clone();
+              const d = obj.position.clone();
+              obj.userData.explodeOffset = d.lengthSq() > 0.001
+                ? d.normalize().multiplyScalar(0.5)
+                : new THREE.Vector3(0, 0.3, 0);
+            }
+          });
+
+          if (currentGroup) scene.remove(currentGroup);
+          currentGroup = wrapper;
+          scene.add(currentGroup);
+
+          if (isWireframe) {
+            applyWireframe(currentGroup, true);
+          }
+          if (label && device && device.name) {
+            label.textContent = `${device.name} — 3D Model (.glb)`;
+          }
+        },
+        undefined,
+        () => {
+          // .glb fayl topilmasa, Three.js 3D maketi ko'rinib turaveradi
+        }
+      );
     }
   };
 })();

@@ -20,8 +20,12 @@ const scanLaser = document.getElementById('scanLaser');
 const reticle = document.getElementById('reticle');
 const startCameraBtn = document.getElementById('startCameraBtn');
 const captureBtn = document.getElementById('captureBtn');
+const liveScanBtn = document.getElementById('liveScanBtn');
 const switchCameraBtn = document.getElementById('switchCameraBtn');
 const stopCameraBtn = document.getElementById('stopCameraBtn');
+let liveScanTimer = null;
+let isLiveScanning = false;
+let lastLiveDeviceId = null;
 const dropZone = document.getElementById('dropZone');
 const fileInput = document.getElementById('fileInput');
 const browseFileBtn = document.getElementById('browseFileBtn');
@@ -142,6 +146,7 @@ async function startCamera() {
 
     startCameraBtn.style.display = 'none';
     captureBtn.style.display = 'inline-flex';
+    if (liveScanBtn) liveScanBtn.style.display = 'inline-flex';
     switchCameraBtn.style.display = 'inline-flex';
     stopCameraBtn.style.display = 'inline-flex';
     showToast("Kamera muvaffaqiyatli yoqildi!");
@@ -152,6 +157,7 @@ async function startCamera() {
 }
 
 function stopCamera() {
+  stopLiveScan();
   if (currentStream) {
     currentStream.getTracks().forEach(track => track.stop());
     currentStream = null;
@@ -163,8 +169,52 @@ function stopCamera() {
 
   startCameraBtn.style.display = 'inline-flex';
   captureBtn.style.display = 'none';
+  if (liveScanBtn) liveScanBtn.style.display = 'none';
   switchCameraBtn.style.display = 'none';
   stopCameraBtn.style.display = 'none';
+}
+
+function stopLiveScan() {
+  isLiveScanning = false;
+  lastLiveDeviceId = null;
+  if (liveScanTimer) {
+    clearInterval(liveScanTimer);
+    liveScanTimer = null;
+  }
+  if (liveScanBtn) {
+    liveScanBtn.classList.remove('btn-live-active');
+    liveScanBtn.innerHTML = '<i data-lucide="radio" class="icon-sm"></i><span>Jonli AI: O\'chiq</span>';
+    if (window.lucide) lucide.createIcons();
+  }
+}
+
+if (liveScanBtn) {
+  liveScanBtn.addEventListener('click', () => {
+    if (isLiveScanning) {
+      stopLiveScan();
+      showToast("Jonli AI kuzatuv to'xtatildi.");
+      return;
+    }
+    isLiveScanning = true;
+    liveScanBtn.classList.add('btn-live-active');
+    liveScanBtn.innerHTML = '<i data-lucide="radio" class="icon-sm"></i><span>Jonli AI: Yoniq</span>';
+    if (window.lucide) lucide.createIcons();
+    showToast("Jonli AI kuzatuv yoqildi! Qurilmani kameraga tuting.");
+
+    liveScanTimer = setInterval(async () => {
+      if (!isLiveScanning || !video.videoWidth || isScanning) return;
+      isScanning = true;
+      try {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        const frameUrl = canvas.toDataURL('image/jpeg', 0.75);
+        await analyzeImage(frameUrl, true);
+      } finally {
+        isScanning = false;
+      }
+    }, 1800);
+  });
 }
 
 switchCameraBtn.addEventListener('click', () => {
@@ -247,9 +297,40 @@ window.addEventListener('load', () => {
 });
 
 // ---------------- AI & HEURISTIC RECOGNITION ----------------
-async function analyzeImage(dataUrl) {
-  showToast("🔍 Tasvir tahlil qilinmoqda...");
-  playSound('scan');
+// ImageNet sinflarini TechVision qurilmalariga aqlli moslash
+function mapImageNetToDevice(label) {
+  if (!label) return null;
+  const s = label.toLowerCase();
+  const synonymMap = [
+    { keys: ['mouse', 'computer mouse'], id: 'mouse' },
+    { keys: ['monitor', 'screen', 'crt', 'television', 'desktop computer'], id: 'monitor' },
+    { keys: ['keyboard', 'space bar', 'typewriter'], id: 'keyboard' },
+    { keys: ['laptop', 'notebook'], id: 'laptop' },
+    { keys: ['printer', 'photocopier'], id: 'printer' },
+    { keys: ['loudspeaker', 'speaker', 'subwoofer', 'cassette player'], id: 'speaker' },
+    { keys: ['headphone', 'headset', 'earphone'], id: 'headphones' },
+    { keys: ['microphone', 'mike'], id: 'microphone' },
+    { keys: ['webcam', 'web camera', 'reflex camera', 'polaroid'], id: 'webcam' },
+    { keys: ['usb', 'flash', 'ipod', 'lighter', 'remote control'], id: 'usb_flash' },
+    { keys: ['modem', 'router'], id: 'router' },
+    { keys: ['oscilloscope'], id: 'oscilloscope' },
+    { keys: ['hard disc', 'hard drive'], id: 'ssd' },
+    { keys: ['circuit', 'motherboard', 'arduino', 'chip'], id: 'motherboard' }
+  ];
+  for (const entry of synonymMap) {
+    if (entry.keys.some(k => s.includes(k))) {
+      const found = DEVICES_DATABASE.find(d => d.id === entry.id);
+      if (found) return found;
+    }
+  }
+  return findDeviceByKeyword(s);
+}
+
+async function analyzeImage(dataUrl, silentLive = false) {
+  if (!silentLive) {
+    showToast("Tasvir tahlil qilinmoqda...");
+    playSound('scan');
+  }
 
   // 0. Agar o'qitilgan Python AI serveri (api_server.py) ishlab turgan bo'lsa:
   try {
@@ -264,10 +345,13 @@ async function analyzeImage(dataUrl) {
     if (pyRes.ok) {
       const pyData = await pyRes.json();
       const matched = DEVICES_DATABASE.find(d => d.id === pyData.id);
-      if (matched) {
-        playSound('success');
-        displayDeviceDetails(matched);
-        showToast(`Python AI tanidi: ${matched.name} (${Math.round(pyData.confidence * 100)}%)`);
+      if (matched && (!silentLive || pyData.confidence >= 0.45)) {
+        if (!silentLive || lastLiveDeviceId !== matched.id) {
+          lastLiveDeviceId = matched.id;
+          playSound('success');
+          displayDeviceDetails(matched, `Python AI • ${Math.round(pyData.confidence * 100)}%`);
+          showToast(`Python AI tanidi: ${matched.name} (${Math.round(pyData.confidence * 100)}%)`);
+        }
         return;
       }
     }
@@ -276,12 +360,12 @@ async function analyzeImage(dataUrl) {
   }
 
   // 1. Agar foydalanuvchi Gemini API kalitini kiritgan bo'lsa (Cheksiz onlayn AI):
-  if (geminiApiKey) {
+  if (geminiApiKey && !silentLive) {
     try {
       const res = await callGeminiVision(dataUrl, geminiApiKey);
       if (res) {
         playSound('success');
-        displayDeviceDetails(res);
+        displayDeviceDetails(res, 'Gemini Vision AI');
         showToast("Gemini Vision AI orqali aniqlandi!");
         return;
       }
@@ -294,16 +378,18 @@ async function analyzeImage(dataUrl) {
   // 2. Agar MobileNet brauzerda yuklangan bo'lsa (Lokal neyron tarmoq):
   if (mobilenetModel) {
     try {
-      let imgElement = imagePreview.style.display !== 'none' ? imagePreview : canvas;
+      let imgElement = (!silentLive && imagePreview.style.display !== 'none') ? imagePreview : canvas;
       const predictions = await mobilenetModel.classify(imgElement);
       if (predictions && predictions.length > 0) {
-        console.log("MobileNet natijalari:", predictions);
         for (const pred of predictions) {
-          const match = findDeviceByKeyword(pred.className);
+          const match = mapImageNetToDevice(pred.className);
           if (match) {
-            playSound('success');
-            displayDeviceDetails(match);
-            showToast(`Lokal AI orqali tanildi: ${match.name} (${Math.round(pred.probability * 100)}%)`);
+            if (!silentLive || lastLiveDeviceId !== match.id) {
+              lastLiveDeviceId = match.id;
+              playSound('success');
+              displayDeviceDetails(match, `MobileNet AI • ${Math.round(pred.probability * 100)}%`);
+              showToast(`Lokal AI tanidi: ${match.name} (${Math.round(pred.probability * 100)}%)`);
+            }
             return;
           }
         }
@@ -313,14 +399,16 @@ async function analyzeImage(dataUrl) {
     }
   }
 
+  if (silentLive) return;
+
   // 3. Oflayn / O'rnatilgan bilimlar bazasidan moslash:
   setTimeout(() => {
     const randomIdx = Math.floor(Math.random() * DEVICES_DATABASE.length);
     const detected = DEVICES_DATABASE[randomIdx];
     playSound('success');
-    displayDeviceDetails(detected);
-    showToast(`Muvaffaqiyatli tanildi: ${detected.name}`);
-  }, 1000);
+    displayDeviceDetails(detected, 'Namuna Rejimi');
+    showToast(`Aniqlandi: ${detected.name}`);
+  }, 800);
 }
 
 // Call Google Gemini Vision API
@@ -371,8 +459,18 @@ Javobni FAQAT quyidagi JSON formatida qaytaring:
 }
 
 // ---------------- DISPLAY RESULT IN RIGHT PANEL ----------------
-function displayDeviceDetails(device) {
+function displayDeviceDetails(device, aiSourceLabel = '') {
   currentDevice = device;
+
+  const aiBadge = document.getElementById('resAiBadge');
+  if (aiBadge) {
+    if (aiSourceLabel) {
+      aiBadge.textContent = aiSourceLabel;
+      aiBadge.style.display = 'inline-block';
+    } else {
+      aiBadge.style.display = 'none';
+    }
+  }
 
   emptyResult.style.display = 'none';
   deviceResult.style.display = 'block';
@@ -381,7 +479,18 @@ function displayDeviceDetails(device) {
     window.render3DDeviceModel(device);
   }
 
-  document.getElementById('resIcon').textContent = device.icon || '⚡';
+  const iconMap = {
+    mouse: 'mouse', monitor: 'monitor', keyboard: 'keyboard', printer: 'printer',
+    laptop: 'laptop', speaker: 'speaker', headphones: 'headphones', usb_flash: 'hard-drive',
+    webcam: 'webcam', microphone: 'mic', arduino_uno: 'cpu', raspberry_pi: 'circuit-board',
+    motherboard: 'server', cpu: 'cpu', ram: 'memory-stick', gpu: 'tv',
+    multimeter: 'gauge', resistor: 'activity', capacitor: 'battery-charging',
+    transistor: 'sliders', esp32: 'wifi', ultrasonic_sensor: 'radar',
+    router: 'router', ssd: 'hard-drive', power_supply: 'zap', oled_display: 'monitor'
+  };
+  const lucideName = iconMap[device.id] || 'cpu';
+  document.getElementById('resIcon').innerHTML = `<i data-lucide="${lucideName}" class="icon-lg"></i>`;
+  if (window.lucide) lucide.createIcons();
   document.getElementById('resTitle').textContent = device.name;
   document.getElementById('resCategory').textContent = device.category || 'Elektronika';
   document.getElementById('resEnTitle').textContent = device.en_name || '';
@@ -397,7 +506,7 @@ function displayDeviceDetails(device) {
       const el = document.createElement('div');
       el.className = 'part-item';
       el.innerHTML = `
-        <div class="part-name">🔹 ${item.part}</div>
+        <div class="part-name">${item.part}</div>
         <div class="part-desc">${item.desc}</div>
       `;
       structContainer.appendChild(el);
@@ -540,7 +649,8 @@ function toggleSpeech() {
 
   currentUtterance.onstart = () => {
     isSpeaking = true;
-    speakIcon.textContent = '⏸️';
+    speakIcon.innerHTML = '<i data-lucide="pause" class="icon-sm"></i>';
+    if (window.lucide) lucide.createIcons();
     speakText.textContent = 'To\'xtatish';
     audioPulse.classList.add('playing');
     startVisualizer();
@@ -562,8 +672,9 @@ function stopSpeaking() {
     synth.cancel();
   }
   isSpeaking = false;
-  speakIcon.textContent = '▶️';
-  speakText.textContent = 'Ovoz chiqarib aytish';
+  speakIcon.innerHTML = '<i data-lucide="volume-2" class="icon-sm"></i>';
+  if (window.lucide) lucide.createIcons();
+  speakText.textContent = 'Tinglash';
   audioPulse.classList.remove('playing');
   stopVisualizer();
 }
