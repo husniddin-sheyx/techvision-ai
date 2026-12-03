@@ -1,0 +1,675 @@
+/**
+ * TECHVISION AI - INTERAKTIV 3D MAKET GENERATORI (Three.js)
+ * Qurilma aniqlanganda uning 360° interaktiv 3D modelini chizib beradi.
+ */
+
+(function () {
+  let scene, camera, renderer, currentGroup;
+  let animFrameId = null;
+  let isAutoRotating = true;
+  let isWireframe = false;
+  let isDragging = false;
+  let prevMouse = { x: 0, y: 0 };
+  let targetRotX = 0.35;
+  let targetRotY = 0.5;
+  let targetZoom = 6.2;
+  let animatedParts = [];
+  let isInitialized = false;
+
+  function init3DViewer() {
+    if (isInitialized) return true;
+    const container = document.getElementById('model3dContainer');
+    if (!container || typeof THREE === 'undefined') return false;
+
+    const width = container.clientWidth || 460;
+    const height = container.clientHeight || 280;
+
+    scene = new THREE.Scene();
+
+    camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+    camera.position.set(0, 1.5, targetZoom);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.innerHTML = '';
+    container.appendChild(renderer.domElement);
+
+    // Lighting (Cyber-HUD style)
+    const ambient = new THREE.AmbientLight(0xffffff, 0.75);
+    scene.add(ambient);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 0.9);
+    keyLight.position.set(5, 8, 6);
+    scene.add(keyLight);
+
+    const cyanLight = new THREE.PointLight(0x38bdf8, 1.1, 20);
+    cyanLight.position.set(-4, 3, 4);
+    scene.add(cyanLight);
+
+    const purpleLight = new THREE.PointLight(0x818cf8, 0.7, 20);
+    purpleLight.position.set(4, -2, -4);
+    scene.add(purpleLight);
+
+    // Subtle cyber grid floor
+    const grid = new THREE.GridHelper(10, 16, 0x38bdf8, 0x1e293b);
+    grid.position.y = -1.35;
+    grid.material.opacity = 0.35;
+    grid.material.transparent = true;
+    scene.add(grid);
+
+    // Mouse & Touch Orbit Controls
+    const dom = renderer.domElement;
+    dom.style.cursor = 'grab';
+
+    dom.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      prevMouse = { x: e.clientX, y: e.clientY };
+      dom.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - prevMouse.x;
+      const dy = e.clientY - prevMouse.y;
+      targetRotY += dx * 0.012;
+      targetRotX = Math.max(-1.3, Math.min(1.3, targetRotX + dy * 0.012));
+      prevMouse = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('pointerup', () => {
+      isDragging = false;
+      dom.style.cursor = 'grab';
+    });
+
+    dom.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      targetZoom = Math.max(2.8, Math.min(11, targetZoom + e.deltaY * 0.004));
+    }, { passive: false });
+
+    // Resize observer
+    window.addEventListener('resize', () => {
+      if (!container || !renderer || !camera) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w > 0 && h > 0) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+    });
+
+    // Control buttons
+    const autoBtn = document.getElementById('btn3dAutoRotate');
+    const wireBtn = document.getElementById('btn3dWireframe');
+    const resetBtn = document.getElementById('btn3dReset');
+
+    if (autoBtn) {
+      autoBtn.addEventListener('click', () => {
+        isAutoRotating = !isAutoRotating;
+        autoBtn.classList.toggle('active', isAutoRotating);
+      });
+    }
+
+    if (wireBtn) {
+      wireBtn.addEventListener('click', () => {
+        isWireframe = !isWireframe;
+        wireBtn.classList.toggle('active', isWireframe);
+        applyWireframe(currentGroup, isWireframe);
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        targetRotX = 0.35;
+        targetRotY = 0.5;
+        targetZoom = 6.2;
+      });
+    }
+
+    isInitialized = true;
+    animate();
+    return true;
+  }
+
+  function applyWireframe(group, enabled) {
+    if (!group) return;
+    group.traverse((obj) => {
+      if (obj.isMesh && obj.material) {
+        if (Array.isArray(obj.material)) {
+          obj.material.forEach((m) => (m.wireframe = enabled));
+        } else {
+          obj.material.wireframe = enabled;
+        }
+      }
+    });
+  }
+
+  function animate() {
+    animFrameId = requestAnimationFrame(animate);
+    if (currentGroup) {
+      if (isAutoRotating && !isDragging) {
+        targetRotY += 0.008;
+      }
+      currentGroup.rotation.y += (targetRotY - currentGroup.rotation.y) * 0.12;
+      currentGroup.rotation.x += (targetRotX - currentGroup.rotation.x) * 0.12;
+    }
+    if (camera) {
+      camera.position.z += (targetZoom - camera.position.z) * 0.12;
+    }
+    animatedParts.forEach((part) => {
+      if (part.axis === 'z') part.mesh.rotation.z += part.speed;
+      if (part.axis === 'y') part.mesh.rotation.y += part.speed;
+    });
+    if (renderer && scene && camera) {
+      renderer.render(scene, camera);
+    }
+  }
+
+  // Helper material & mesh builders
+  function mat(color, metalness = 0.3, roughness = 0.45, emissive = 0x000000) {
+    return new THREE.MeshStandardMaterial({
+      color,
+      metalness,
+      roughness,
+      emissive,
+      wireframe: isWireframe
+    });
+  }
+
+  function addBox(group, w, h, d, x, y, z, material) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    mesh.position.set(x, y, z);
+    group.add(mesh);
+    return mesh;
+  }
+
+  function addCyl(group, rt, rb, h, x, y, z, material, seg = 20) {
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), material);
+    mesh.position.set(x, y, z);
+    group.add(mesh);
+    return mesh;
+  }
+
+  function createFan(radius, blades = 7) {
+    const fanGroup = new THREE.Group();
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.28, radius * 0.28, 0.14, 16), mat(0x38bdf8, 0.6, 0.3));
+    hub.rotation.x = Math.PI / 2;
+    fanGroup.add(hub);
+    const bladeMat = mat(0x94a3b8, 0.4, 0.4);
+    for (let i = 0; i < blades; i++) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(radius * 0.72, 0.12, 0.03), bladeMat);
+      const angle = (i / blades) * Math.PI * 2;
+      b.position.set(Math.cos(angle) * radius * 0.52, Math.sin(angle) * radius * 0.52, 0);
+      b.rotation.z = angle + 0.35;
+      fanGroup.add(b);
+    }
+    return fanGroup;
+  }
+
+  // Resolve device ID from object or keywords
+  function resolveModelType(device) {
+    if (!device) return 'generic';
+    if (device.id) return device.id;
+    const text = `${device.name || ''} ${device.en_name || ''} ${device.category || ''}`.toLowerCase();
+    if (text.includes('sichqoncha') || text.includes('mouse') || text.includes('mishka')) return 'mouse';
+    if (text.includes('monitor') || text.includes('ekran')) return 'monitor';
+    if (text.includes('klaviatura') || text.includes('keyboard')) return 'keyboard';
+    if (text.includes('printer')) return 'printer';
+    if (text.includes('veb-kamera') || text.includes('webcam')) return 'webcam';
+    if (text.includes('kalonka') || text.includes('karnay') || text.includes('speaker')) return 'speaker';
+    if (text.includes('quloqchin') || text.includes('naushnik') || text.includes('headphone') || text.includes('headset')) return 'headphones';
+    if (text.includes('fleshka') || text.includes('flash drive')) return 'usb_flash';
+    if (text.includes('noutbuk') || text.includes('laptop') || text.includes('notebook')) return 'laptop';
+    if (text.includes('mikrofon') || text.includes('microphone')) return 'microphone';
+    if (text.includes('arduino')) return 'arduino_uno';
+    if (text.includes('raspberry')) return 'raspberry_pi';
+    if (text.includes('ona plata') || text.includes('motherboard')) return 'motherboard';
+    if (text.includes('protsessor') || text.includes('cpu') || text.includes('ryzen') || text.includes('intel')) return 'cpu';
+    if (text.includes('ram') || text.includes('operativ') || text.includes('ddr')) return 'ram';
+    if (text.includes('video') || text.includes('gpu') || text.includes('rtx') || text.includes('gtx')) return 'gpu';
+    if (text.includes('ssd') || text.includes('nvme') || text.includes('xotira')) return 'ssd';
+    if (text.includes('quvvat') || text.includes('pitaniya') || text.includes('power supply') || text.includes('psu')) return 'power_supply';
+    if (text.includes('multimetr') || text.includes('multimeter')) return 'multimeter';
+    if (text.includes('rezistor') || text.includes('resistor')) return 'resistor';
+    if (text.includes('kondensator') || text.includes('capacitor')) return 'capacitor';
+    if (text.includes('tranzistor') || text.includes('transistor')) return 'transistor';
+    if (text.includes('esp32') || text.includes('esp8266')) return 'esp32';
+    if (text.includes('ultrason') || text.includes('masofa')) return 'ultrasonic_sensor';
+    if (text.includes('router') || text.includes('wi-fi')) return 'router';
+    if (text.includes('kavshar') || text.includes('payalnik') || text.includes('solder')) return 'soldering_iron';
+    if (text.includes('ossillograf') || text.includes('oscilloscope')) return 'oscilloscope';
+    if (text.includes('oled') || text.includes('displey') || text.includes('monitor')) return 'oled_display';
+    if (text.includes('rele') || text.includes('relay')) return 'relay_module';
+    if (text.includes('dht') || text.includes('harorat')) return 'dht11';
+    if (text.includes('motor') || text.includes('l298')) return 'motor_driver';
+    return 'generic';
+  }
+
+  function buildDeviceModel(type) {
+    const g = new THREE.Group();
+    animatedParts = [];
+
+    const mDarkChip = mat(0x111827, 0.2, 0.5);
+    const mSilver = mat(0xcbd5e1, 0.85, 0.2);
+    const mGold = mat(0xf59e0b, 0.9, 0.25);
+    const mBlackPlastic = mat(0x1e293b, 0.1, 0.7);
+    const mCopper = mat(0xd97706, 0.8, 0.3);
+
+    switch (type) {
+      case 'arduino_uno': {
+        addBox(g, 3.2, 0.12, 2.2, 0, 0, 0, mat(0x0284c7, 0.2, 0.45)); // Blue PCB
+        addBox(g, 0.65, 0.45, 0.55, -1.35, 0.28, -0.5, mSilver); // USB-B
+        addBox(g, 0.55, 0.38, 0.42, -1.35, 0.25, 0.65, mBlackPlastic); // DC Jack
+        addBox(g, 1.4, 0.16, 0.35, 0.3, 0.14, 0.35, mDarkChip); // ATmega328P
+        addBox(g, 2.1, 0.22, 0.14, 0.2, 0.17, -0.92, mBlackPlastic); // Digital header
+        addBox(g, 1.4, 0.22, 0.14, 0.55, 0.17, 0.92, mBlackPlastic); // Analog/Power header
+        addCyl(g, 0.12, 0.12, 0.22, -0.7, 0.17, 0.2, mSilver); // Cap 1
+        addCyl(g, 0.12, 0.12, 0.22, -0.4, 0.17, 0.2, mSilver); // Cap 2
+        addBox(g, 0.25, 0.12, 0.12, -0.5, 0.12, -0.2, mSilver); // 16MHz crystal
+        addBox(g, 0.18, 0.1, 0.18, -1.2, 0.11, -0.9, mat(0xef4444, 0.2, 0.4)); // Reset btn
+        break;
+      }
+
+      case 'raspberry_pi': {
+        addBox(g, 3.1, 0.1, 2.1, 0, 0, 0, mat(0x16a34a, 0.2, 0.5)); // Green PCB
+        addBox(g, 0.6, 0.42, 0.6, 1.3, 0.26, -0.55, mSilver); // Ethernet
+        addBox(g, 0.55, 0.45, 0.45, 1.3, 0.27, 0.1, mSilver); // USB 3
+        addBox(g, 0.55, 0.45, 0.45, 1.3, 0.27, 0.65, mSilver); // USB 2
+        addBox(g, 0.6, 0.12, 0.6, -0.2, 0.11, 0, mSilver); // Broadcom SoC
+        addBox(g, 2.2, 0.2, 0.22, -0.1, 0.15, -0.82, mBlackPlastic); // 40-pin GPIO
+        for (let i = -1.0; i <= 0.9; i += 0.12) {
+          addCyl(g, 0.02, 0.02, 0.18, i, 0.28, -0.86, mGold, 8);
+          addCyl(g, 0.02, 0.02, 0.18, i, 0.28, -0.78, mGold, 8);
+        }
+        break;
+      }
+
+      case 'motherboard': {
+        addBox(g, 3.2, 0.12, 3.4, 0, 0, 0, mat(0x0f172a, 0.3, 0.5)); // ATX PCB
+        addBox(g, 0.9, 0.18, 0.9, -0.2, 0.15, -0.5, mSilver); // CPU Socket
+        addBox(g, 0.65, 0.08, 0.65, -0.2, 0.26, -0.5, mBlackPlastic);
+        // 4 RAM slots
+        for (let i = 0; i < 4; i++) {
+          addBox(g, 0.09, 0.22, 1.5, 0.65 + i * 0.18, 0.17, -0.5, i % 2 === 0 ? mat(0x38bdf8, 0.3, 0.4) : mBlackPlastic);
+        }
+        // PCIe slots
+        addBox(g, 1.8, 0.2, 0.14, -0.2, 0.16, 0.65, mSilver);
+        addBox(g, 1.8, 0.2, 0.14, -0.2, 0.16, 1.05, mBlackPlastic);
+        // VRM heatsinks
+        addBox(g, 0.28, 0.4, 1.1, -1.0, 0.26, -0.5, mat(0x475569, 0.7, 0.3));
+        addBox(g, 0.9, 0.35, 0.25, -0.2, 0.23, -1.25, mat(0x475569, 0.7, 0.3));
+        // CMOS battery
+        addCyl(g, 0.22, 0.22, 0.08, 0.9, 0.1, 0.9, mSilver);
+        // Rear I/O
+        addBox(g, 0.45, 0.55, 1.5, -1.38, 0.32, -0.4, mSilver);
+        break;
+      }
+
+      case 'cpu': {
+        addBox(g, 2.2, 0.12, 2.2, 0, 0, 0, mat(0x15803d, 0.3, 0.45)); // Substrate
+        addBox(g, 1.7, 0.22, 1.7, 0, 0.17, 0, mSilver); // IHS Heatspreader
+        addBox(g, 1.9, 0.08, 1.2, 0, 0.1, 0, mSilver);
+        // Gold contact grid underneath
+        for (let x = -0.8; x <= 0.8; x += 0.2) {
+          for (let z = -0.8; z <= 0.8; z += 0.2) {
+            addBox(g, 0.1, 0.04, 0.1, x, -0.07, z, mGold);
+          }
+        }
+        break;
+      }
+
+      case 'ram': {
+        addBox(g, 3.8, 0.95, 0.1, 0, 0, 0, mat(0x064e3b, 0.3, 0.5)); // Green/dark PCB
+        addBox(g, 3.85, 0.75, 0.18, 0, 0.15, 0, mat(0x1e293b, 0.7, 0.3)); // Heatspreader
+        addBox(g, 3.85, 0.12, 0.2, 0, 0.55, 0, mat(0x38bdf8, 0.4, 0.2, 0x0ea5e9)); // RGB top bar
+        // Gold pins at bottom
+        for (let x = -1.75; x <= 1.75; x += 0.14) {
+          if (Math.abs(x - 0.1) > 0.12) {
+            addBox(g, 0.08, 0.14, 0.11, x, -0.48, 0, mGold);
+          }
+        }
+        break;
+      }
+
+      case 'gpu': {
+        addBox(g, 3.8, 0.35, 1.7, 0, 0, 0, mat(0x1e293b, 0.6, 0.35)); // Shroud
+        addBox(g, 3.6, 0.25, 1.5, 0, -0.15, 0, mSilver); // Heatsink fins
+        addBox(g, 3.7, 0.06, 1.6, 0, -0.32, 0, mDarkChip); // Backplate
+        addBox(g, 1.4, 0.12, 0.08, -0.6, -0.25, 0.88, mGold); // PCIe fingers
+        // Dual spinning fans
+        const f1 = createFan(0.62);
+        f1.rotation.x = -Math.PI / 2;
+        f1.position.set(-0.9, 0.2, 0);
+        g.add(f1);
+        const f2 = createFan(0.62);
+        f2.rotation.x = -Math.PI / 2;
+        f2.position.set(0.9, 0.2, 0);
+        g.add(f2);
+        animatedParts.push({ mesh: f1, axis: 'z', speed: 0.15 }, { mesh: f2, axis: 'z', speed: 0.15 });
+        break;
+      }
+
+      case 'ssd': {
+        // M.2 NVMe SSD
+        addBox(g, 3.2, 0.08, 1.0, 0, 0, 0, mat(0x0f172a, 0.3, 0.5));
+        addBox(g, 0.6, 0.12, 0.6, -0.8, 0.09, 0, mSilver); // Controller
+        addBox(g, 0.85, 0.1, 0.75, 0.15, 0.08, 0, mDarkChip); // NAND 1
+        addBox(g, 0.85, 0.1, 0.75, 1.05, 0.08, 0, mDarkChip); // NAND 2
+        for (let z = -0.4; z <= 0.4; z += 0.1) {
+          addBox(g, 0.18, 0.09, 0.06, -1.62, 0, z, mGold);
+        }
+        break;
+      }
+
+      case 'power_supply': {
+        addBox(g, 2.4, 1.4, 2.2, 0, 0, 0, mat(0x1e293b, 0.65, 0.35));
+        const psuFan = createFan(0.75);
+        psuFan.rotation.x = -Math.PI / 2;
+        psuFan.position.set(0, 0.72, 0);
+        g.add(psuFan);
+        animatedParts.push({ mesh: psuFan, axis: 'z', speed: 0.09 });
+        addBox(g, 0.45, 0.35, 0.1, -0.6, 0, 1.12, mBlackPlastic); // AC socket
+        addBox(g, 0.22, 0.28, 0.1, 0.3, 0, 1.12, mat(0xef4444, 0.2, 0.4)); // Switch
+        break;
+      }
+
+      case 'multimeter': {
+        addBox(g, 1.6, 2.7, 0.55, 0, 0, 0, mat(0xeab308, 0.2, 0.5)); // Yellow bumper
+        addBox(g, 1.4, 2.5, 0.58, 0, 0, 0.02, mDarkChip); // Inner body
+        addBox(g, 1.1, 0.65, 0.08, 0, 0.75, 0.3, mat(0x94a3b8, 0.2, 0.2, 0x0f172a)); // LCD
+        addCyl(g, 0.48, 0.48, 0.14, 0, -0.1, 0.32, mBlackPlastic); // Dial
+        const dialKnob = addBox(g, 0.12, 0.85, 0.16, 0, -0.1, 0.36, mat(0x38bdf8, 0.4, 0.4));
+        dialKnob.rotation.z = 0.5;
+        addCyl(g, 0.1, 0.1, 0.1, -0.42, -0.9, 0.3, mat(0xef4444));
+        addCyl(g, 0.1, 0.1, 0.1, 0, -0.9, 0.3, mBlackPlastic);
+        addCyl(g, 0.1, 0.1, 0.1, 0.42, -0.9, 0.3, mat(0xef4444));
+        break;
+      }
+
+      case 'resistor': {
+        const body = addCyl(g, 0.45, 0.45, 1.8, 0, 0, 0, mat(0xd4a373, 0.1, 0.6));
+        body.rotation.z = Math.PI / 2;
+        const cap1 = addCyl(g, 0.52, 0.52, 0.4, -0.8, 0, 0, mat(0xd4a373, 0.1, 0.6));
+        cap1.rotation.z = Math.PI / 2;
+        const cap2 = addCyl(g, 0.52, 0.52, 0.4, 0.8, 0, 0, mat(0xd4a373, 0.1, 0.6));
+        cap2.rotation.z = Math.PI / 2;
+        const bands = [
+          { x: -0.5, c: 0x78350f },
+          { x: -0.15, c: 0x111827 },
+          { x: 0.2, c: 0xf97316 },
+          { x: 0.55, c: 0xfacc15 }
+        ];
+        bands.forEach((b) => {
+          const band = addCyl(g, 0.47, 0.47, 0.14, b.x, 0, 0, mat(b.c, 0.2, 0.4));
+          band.rotation.z = Math.PI / 2;
+        });
+        const lead1 = addCyl(g, 0.06, 0.06, 1.4, -1.6, 0, 0, mSilver);
+        lead1.rotation.z = Math.PI / 2;
+        const lead2 = addCyl(g, 0.06, 0.06, 1.4, 1.6, 0, 0, mSilver);
+        lead2.rotation.z = Math.PI / 2;
+        break;
+      }
+
+      case 'capacitor': {
+        addCyl(g, 0.65, 0.65, 1.7, 0, 0.2, 0, mat(0x1d4ed8, 0.3, 0.35));
+        addCyl(g, 0.63, 0.63, 0.05, 0, 1.06, 0, mSilver);
+        addCyl(g, 0.05, 0.05, 1.1, -0.22, -1.1, 0, mSilver);
+        addCyl(g, 0.05, 0.05, 1.3, 0.22, -1.2, 0, mSilver);
+        break;
+      }
+
+      case 'transistor': {
+        addBox(g, 0.9, 0.9, 0.38, 0, 0.2, 0, mDarkChip);
+        addBox(g, 0.9, 0.55, 0.12, 0, 0.85, -0.13, mSilver);
+        addCyl(g, 0.14, 0.14, 0.15, 0, 0.9, -0.13, mBlackPlastic);
+        for (let i = -1; i <= 1; i++) {
+          addBox(g, 0.08, 1.1, 0.06, i * 0.26, -0.75, 0, mSilver);
+        }
+        break;
+      }
+
+      case 'esp32': {
+        addBox(g, 2.6, 0.1, 1.4, 0, 0, 0, mat(0x1e293b, 0.3, 0.5));
+        addBox(g, 0.9, 0.22, 0.9, -0.4, 0.16, 0, mSilver); // RF shield
+        addBox(g, 0.45, 0.1, 0.9, -1.05, 0.08, 0, mBlackPlastic); // PCB Antenna
+        addBox(g, 0.35, 0.15, 0.45, 1.15, 0.12, 0, mSilver); // Micro-USB
+        for (let x = -1.1; x <= 1.1; x += 0.18) {
+          addCyl(g, 0.025, 0.025, 0.35, x, -0.2, -0.6, mGold, 8);
+          addCyl(g, 0.025, 0.025, 0.35, x, -0.2, 0.6, mGold, 8);
+        }
+        break;
+      }
+
+      case 'ultrasonic_sensor': {
+        addBox(g, 2.8, 1.25, 0.12, 0, 0, 0, mat(0x0284c7, 0.25, 0.45));
+        const eye1 = addCyl(g, 0.48, 0.48, 0.75, -0.72, 0, 0.42, mSilver);
+        eye1.rotation.x = Math.PI / 2;
+        const eye2 = addCyl(g, 0.48, 0.48, 0.75, 0.72, 0, 0.42, mSilver);
+        eye2.rotation.x = Math.PI / 2;
+        addBox(g, 0.55, 0.18, 0.18, 0, 0.42, 0.15, mSilver); // Crystal
+        for (let i = -1.5; i <= 1.5; i += 1) {
+          addCyl(g, 0.03, 0.03, 0.4, i * 0.15, -0.75, 0, mGold, 8);
+        }
+        break;
+      }
+
+      case 'router': {
+        addBox(g, 2.8, 0.42, 1.8, 0, 0, 0, mat(0x0f172a, 0.4, 0.4));
+        addBox(g, 2.6, 0.08, 0.15, 0, 0.1, 0.9, mat(0x38bdf8, 0.5, 0.2, 0x0284c7)); // LED strip
+        [-1.1, -0.4, 0.4, 1.1].forEach((x) => {
+          const ant = addCyl(g, 0.05, 0.08, 1.8, x, 0.9, -0.8, mBlackPlastic);
+          ant.rotation.x = -0.15;
+        });
+        break;
+      }
+
+      case 'soldering_iron': {
+        const handle = addCyl(g, 0.25, 0.2, 1.8, -0.8, 0, 0, mat(0x0284c7, 0.2, 0.6));
+        handle.rotation.z = Math.PI / 2;
+        const barrel = addCyl(g, 0.1, 0.12, 1.3, 0.75, 0, 0, mSilver);
+        barrel.rotation.z = Math.PI / 2;
+        const tip = addCyl(g, 0.01, 0.09, 0.55, 1.65, 0, 0, mCopper);
+        tip.rotation.z = Math.PI / 2;
+        break;
+      }
+
+      case 'oscilloscope': {
+        addBox(g, 3.2, 1.9, 1.4, 0, 0, 0, mat(0xe2e8f0, 0.2, 0.5));
+        addBox(g, 1.7, 1.25, 0.1, -0.5, 0.1, 0.72, mat(0x064e3b, 0.2, 0.2, 0x059669)); // CRT/LCD
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 2; c++) {
+            const knob = addCyl(g, 0.13, 0.13, 0.18, 0.75 + c * 0.42, 0.45 - r * 0.42, 0.75, mBlackPlastic);
+            knob.rotation.x = Math.PI / 2;
+          }
+        }
+        break;
+      }
+
+      case 'oled_display': {
+        addBox(g, 1.9, 1.9, 0.1, 0, 0, 0, mat(0x0284c7, 0.25, 0.45));
+        addBox(g, 1.65, 1.15, 0.12, 0, -0.1, 0.1, mat(0x020617, 0.8, 0.1, 0x0ea5e9));
+        for (let x = -0.45; x <= 0.45; x += 0.3) {
+          addCyl(g, 0.03, 0.03, 0.35, x, 0.8, -0.15, mGold, 8);
+        }
+        break;
+      }
+
+      case 'relay_module': {
+        addBox(g, 2.2, 0.12, 1.6, 0, 0, 0, mat(0x0284c7, 0.25, 0.45));
+        addBox(g, 0.75, 0.65, 0.9, -0.45, 0.38, 0, mat(0x2563eb, 0.2, 0.4));
+        addBox(g, 0.75, 0.65, 0.9, 0.45, 0.38, 0, mat(0x2563eb, 0.2, 0.4));
+        addBox(g, 1.6, 0.35, 0.32, 0, 0.22, 0.62, mat(0x16a34a, 0.2, 0.5)); // Terminal blocks
+        break;
+      }
+
+      case 'dht11': {
+        addBox(g, 1.3, 1.6, 0.5, 0, 0.2, 0, mat(0x0ea5e9, 0.2, 0.4));
+        for (let i = -0.35; i <= 0.35; i += 0.23) {
+          addCyl(g, 0.03, 0.03, 0.75, i, -0.95, 0, mSilver, 8);
+        }
+        break;
+      }
+
+      case 'motor_driver': {
+        addBox(g, 2.1, 0.12, 2.1, 0, 0, 0, mat(0xdc2626, 0.3, 0.45)); // Red L298N PCB
+        addBox(g, 0.9, 0.85, 0.45, 0, 0.48, -0.4, mSilver); // Big Heatsink
+        addBox(g, 0.7, 0.35, 0.35, -0.7, 0.22, 0.6, mat(0x2563eb, 0.2, 0.5)); // Terminal A
+        addBox(g, 0.7, 0.35, 0.35, 0.7, 0.22, 0.6, mat(0x2563eb, 0.2, 0.5)); // Terminal B
+        break;
+      }
+
+      case 'mouse': {
+        // Ergonomic Computer Mouse
+        addBox(g, 1.5, 0.55, 2.5, 0, 0, 0, mat(0x1e293b, 0.3, 0.4));
+        addBox(g, 1.38, 0.22, 2.2, 0, 0.32, 0.05, mat(0x334155, 0.35, 0.35));
+        addBox(g, 0.65, 0.08, 0.95, -0.36, 0.44, -0.6, mat(0x0f172a, 0.2, 0.5)); // Left click
+        addBox(g, 0.65, 0.08, 0.95, 0.36, 0.44, -0.6, mat(0x0f172a, 0.2, 0.5)); // Right click
+        const wheel = addCyl(g, 0.14, 0.14, 0.14, 0, 0.46, -0.65, mat(0x38bdf8, 0.5, 0.3, 0x0284c7));
+        wheel.rotation.z = Math.PI / 2;
+        addBox(g, 1.52, 0.06, 2.52, 0, -0.22, 0, mat(0x38bdf8, 0.5, 0.2, 0x0ea5e9)); // RGB bottom rim
+        break;
+      }
+
+      case 'monitor': {
+        // Wide Computer Monitor
+        addBox(g, 3.8, 2.2, 0.14, 0, 0.45, 0, mat(0x0f172a, 0.4, 0.4)); // Bezel
+        addBox(g, 3.55, 1.95, 0.06, 0, 0.48, 0.06, mat(0x0284c7, 0.2, 0.15, 0x0369a1)); // Glowing Screen
+        addBox(g, 0.32, 0.9, 0.22, 0, -0.8, -0.15, mSilver); // Neck
+        addBox(g, 1.7, 0.1, 1.1, 0, -1.22, 0.05, mDarkChip); // Stand base
+        break;
+      }
+
+      case 'keyboard': {
+        // Mechanical Keyboard
+        addBox(g, 4.1, 0.24, 1.55, 0, -0.1, 0, mat(0x1e293b, 0.5, 0.4));
+        addBox(g, 3.9, 0.08, 1.35, 0, 0.04, 0, mat(0x38bdf8, 0.3, 0.3, 0x0284c7)); // Backlight plate
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 11; c++) {
+            const w = (r === 3 && c === 5) ? 0.85 : 0.28;
+            addBox(g, w, 0.16, 0.24, -1.65 + c * 0.33, 0.14, -0.46 + r * 0.31, mat(0x0f172a, 0.2, 0.5));
+          }
+        }
+        break;
+      }
+
+      case 'printer': {
+        addBox(g, 2.8, 1.1, 2.0, 0, -0.2, 0, mat(0xe2e8f0, 0.2, 0.5)); // Main body
+        addBox(g, 2.6, 0.12, 1.8, 0, 0.4, 0, mat(0x1e293b, 0.2, 0.5)); // Scanner lid
+        addBox(g, 1.5, 0.04, 0.9, 0, -0.45, 1.2, mat(0xffffff, 0.1, 0.8)); // Output paper
+        const topPaper = addBox(g, 1.5, 0.7, 0.06, 0, 0.6, -0.75, mat(0xffffff, 0.1, 0.8));
+        topPaper.rotation.x = -0.25;
+        addBox(g, 0.65, 0.22, 0.08, 0.8, 0.15, 1.02, mat(0x38bdf8, 0.3, 0.3, 0x0284c7)); // Status LCD
+        break;
+      }
+
+      case 'webcam': {
+        addBox(g, 1.9, 0.65, 0.75, 0, 0.35, 0, mat(0x0f172a, 0.3, 0.45));
+        const lensOuter = addCyl(g, 0.26, 0.26, 0.25, 0, 0.35, 0.4, mSilver);
+        lensOuter.rotation.x = Math.PI / 2;
+        const lensGlass = addCyl(g, 0.16, 0.16, 0.28, 0, 0.35, 0.42, mat(0x0284c7, 0.9, 0.1, 0x0ea5e9));
+        lensGlass.rotation.x = Math.PI / 2;
+        addBox(g, 0.7, 0.14, 0.9, 0, -0.15, -0.1, mBlackPlastic); // Clip
+        addBox(g, 0.7, 0.45, 0.14, 0, -0.35, -0.5, mBlackPlastic);
+        break;
+      }
+
+      case 'speaker': {
+        [-0.95, 0.95].forEach((x) => {
+          addBox(g, 1.15, 2.1, 1.1, x, 0, 0, mat(0x1e293b, 0.3, 0.5));
+          const woofer = addCyl(g, 0.4, 0.3, 0.12, x, -0.25, 0.56, mDarkChip);
+          woofer.rotation.x = Math.PI / 2;
+          const ring = addCyl(g, 0.43, 0.43, 0.06, x, -0.25, 0.55, mat(0x38bdf8, 0.5, 0.3));
+          ring.rotation.x = Math.PI / 2;
+          const tweeter = addCyl(g, 0.2, 0.15, 0.1, x, 0.55, 0.56, mSilver);
+          tweeter.rotation.x = Math.PI / 2;
+        });
+        break;
+      }
+
+      case 'headphones': {
+        const band = new THREE.Mesh(
+          new THREE.TorusGeometry(1.05, 0.12, 12, 32, Math.PI),
+          mat(0x1e293b, 0.3, 0.5)
+        );
+        band.position.y = 0.25;
+        g.add(band);
+        [-1.08, 1.08].forEach((x) => {
+          const cup = addCyl(g, 0.55, 0.55, 0.38, x, -0.2, 0, mat(0x0f172a, 0.4, 0.4));
+          cup.rotation.z = Math.PI / 2;
+          const accent = addCyl(g, 0.35, 0.35, 0.42, x, -0.2, 0, mat(0x38bdf8, 0.5, 0.2, 0x0284c7));
+          accent.rotation.z = Math.PI / 2;
+        });
+        break;
+      }
+
+      case 'usb_flash': {
+        addBox(g, 2.2, 0.35, 0.85, -0.3, 0, 0, mat(0x1e293b, 0.4, 0.4)); // Body
+        addBox(g, 0.8, 0.24, 0.62, 1.2, 0, 0, mSilver); // USB Metal Plug
+        addBox(g, 0.2, 0.38, 0.2, -1.25, 0, 0, mat(0x38bdf8, 0.5, 0.2, 0x0ea5e9)); // Activity LED
+        break;
+      }
+
+      case 'laptop': {
+        // Base with keyboard & touchpad
+        addBox(g, 3.2, 0.14, 2.2, 0, -0.5, 0.3, mSilver);
+        addBox(g, 2.7, 0.04, 1.0, 0, -0.42, -0.1, mDarkChip); // Keyboard area
+        addBox(g, 0.9, 0.03, 0.55, 0, -0.42, 0.85, mat(0x64748b, 0.5, 0.3)); // Touchpad
+        // Screen lid tilted back
+        const lidGroup = new THREE.Group();
+        lidGroup.position.set(0, -0.43, -0.78);
+        lidGroup.rotation.x = -0.22;
+        addBox(lidGroup, 3.2, 2.0, 0.08, 0, 1.0, 0, mSilver);
+        addBox(lidGroup, 2.95, 1.78, 0.04, 0, 1.0, 0.04, mat(0x0284c7, 0.2, 0.15, 0x0369a1));
+        g.add(lidGroup);
+        break;
+      }
+
+      case 'microphone': {
+        addCyl(g, 0.75, 0.8, 0.12, 0, -1.1, 0, mDarkChip); // Stand base
+        addCyl(g, 0.08, 0.08, 1.1, 0, -0.5, 0, mSilver); // Stem
+        addCyl(g, 0.42, 0.38, 1.0, 0, 0.2, 0, mat(0x1e293b, 0.5, 0.4)); // Mic body
+        const capsule = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 16), mat(0x94a3b8, 0.7, 0.3));
+        capsule.position.set(0, 0.75, 0);
+        g.add(capsule);
+        break;
+      }
+
+      default: {
+        // Universal Futuristic Hardware 3D Maket
+        addBox(g, 2.6, 0.14, 2.2, 0, 0, 0, mat(0x0f172a, 0.4, 0.4));
+        addBox(g, 1.1, 0.26, 1.1, 0, 0.2, 0, mDarkChip);
+        addBox(g, 0.7, 0.3, 0.7, 0, 0.24, 0, mat(0x38bdf8, 0.6, 0.2, 0x0284c7));
+        for (let i = -0.9; i <= 0.9; i += 0.3) {
+          addBox(g, 0.12, 0.16, 0.2, i, 0.15, 0.85, mGold);
+          addBox(g, 0.12, 0.16, 0.2, i, 0.15, -0.85, mGold);
+        }
+        break;
+      }
+    }
+
+    return g;
+  }
+
+  window.render3DDeviceModel = function (device) {
+    const ok = init3DViewer();
+    if (!ok) return;
+
+    if (currentGroup) {
+      scene.remove(currentGroup);
+    }
+
+    const modelType = resolveModelType(device);
+    currentGroup = buildDeviceModel(modelType);
+    scene.add(currentGroup);
+
+    if (isWireframe) {
+      applyWireframe(currentGroup, true);
+    }
+
+    const label = document.getElementById('model3dLabel');
+    if (label && device && device.name) {
+      label.textContent = `${device.name} — 3D Maket`;
+    }
+  };
+})();

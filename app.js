@@ -251,6 +251,30 @@ async function analyzeImage(dataUrl) {
   showToast("🔍 Tasvir tahlil qilinmoqda...");
   playSound('scan');
 
+  // 0. Agar o'qitilgan Python AI serveri (api_server.py) ishlab turgan bo'lsa:
+  try {
+    const predictUrl = window.location.protocol === 'file:'
+      ? 'http://127.0.0.1:5000/predict'
+      : '/predict';
+    const pyRes = await fetch(predictUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: dataUrl })
+    });
+    if (pyRes.ok) {
+      const pyData = await pyRes.json();
+      const matched = DEVICES_DATABASE.find(d => d.id === pyData.id);
+      if (matched) {
+        playSound('success');
+        displayDeviceDetails(matched);
+        showToast(`Python AI tanidi: ${matched.name} (${Math.round(pyData.confidence * 100)}%)`);
+        return;
+      }
+    }
+  } catch (e) {
+    // Python server ishlamayotgan bo'lsa, keyingisiga o'tadi
+  }
+
   // 1. Agar foydalanuvchi Gemini API kalitini kiritgan bo'lsa (Cheksiz onlayn AI):
   if (geminiApiKey) {
     try {
@@ -352,6 +376,10 @@ function displayDeviceDetails(device) {
 
   emptyResult.style.display = 'none';
   deviceResult.style.display = 'block';
+
+  if (typeof window.render3DDeviceModel === 'function') {
+    window.render3DDeviceModel(device);
+  }
 
   document.getElementById('resIcon').textContent = device.icon || '⚡';
   document.getElementById('resTitle').textContent = device.name;
@@ -611,6 +639,21 @@ const QUIZ_QUESTIONS = [
   {
     q: "Ultratovush to'lqinlari yordamida to'siqqacha bo'lgan masofani aniqlovchi datchik qaysi?",
     options: ["HC-SR04", "ESP32", "ATmega328", "LM317"],
+    answer: 0
+  },
+  {
+    q: "Ekrandagi kursorni boshqarish va buyruqlarni tanlash uchun ishlatiladigan kiritish qurilmasi qaysi?",
+    options: ["Monitor", "Kompyuter Sichqonchasi", "Printer", "Kalonka"],
+    answer: 1
+  },
+  {
+    q: "Kompyuterdagi matn va rasmlarni qog'ozga chop etib chiqaruvchi tashqi qurilma nima?",
+    options: ["Klaviatura", "Veb-kamera", "Printer", "USB Fleshka"],
+    answer: 2
+  },
+  {
+    q: "Kompyuterdan kelayotgan grafik va video ma'lumotlarni ekranda ko'rsatuvchi asosiy chiqarish qurilmasi qaysi?",
+    options: ["Monitor", "Mikrofon", "Sichqoncha", "Quloqchin"],
     answer: 0
   }
 ];

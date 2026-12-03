@@ -222,6 +222,16 @@
       <div class="samples-bar">
         <div class="samples-title">⚡ Tezkor Namuna Qurilmalarni Sinash:</div>
         <div class="samples-chips">
+          <button class="sample-chip" data-id="mouse">🖱️ Sichqoncha</button>
+          <button class="sample-chip" data-id="monitor">🖥️ Monitor</button>
+          <button class="sample-chip" data-id="keyboard">⌨️ Klaviatura</button>
+          <button class="sample-chip" data-id="printer">🖨️ Printer</button>
+          <button class="sample-chip" data-id="laptop">💻 Noutbuk</button>
+          <button class="sample-chip" data-id="speaker">🔊 Kalonka</button>
+          <button class="sample-chip" data-id="headphones">🎧 Quloqchin</button>
+          <button class="sample-chip" data-id="usb_flash">💾 Fleshka</button>
+          <button class="sample-chip" data-id="webcam">📷 Veb-kamera</button>
+          <button class="sample-chip" data-id="microphone">🎙️ Mikrofon</button>
           <button class="sample-chip" data-id="arduino_uno">🔌 Arduino Uno</button>
           <button class="sample-chip" data-id="raspberry_pi">🍓 Raspberry Pi</button>
           <button class="sample-chip" data-id="motherboard">🖲️ Ona plata</button>
@@ -278,6 +288,23 @@
             <span id="speakIcon">▶️</span>
             <span id="speakText">Ovoz chiqarib aytish</span>
           </button>
+        </div>
+
+        <!-- INTERACTIVE 3D MAKET VIEWER -->
+        <div class="model3d-card">
+          <div class="model3d-header">
+            <div class="model3d-title">
+              <span>🧊</span>
+              <span id="model3dLabel">Interaktiv 3D Maket</span>
+            </div>
+            <div class="model3d-controls">
+              <button class="btn-3d active" id="btn3dAutoRotate" title="Avtomatik aylanish">🔄 Avto</button>
+              <button class="btn-3d" id="btn3dWireframe" title="Karkas ko'rinishi">🕸️ Karkas</button>
+              <button class="btn-3d" id="btn3dReset" title="Boshlang'ich holat">🎯 Markaz</button>
+            </div>
+          </div>
+          <div id="model3dContainer" class="model3d-viewport"></div>
+          <div class="model3d-hint">Sichqoncha yoki barmoq bilan 360° aylantiring • G'ildirak bilan yaqinlashtiring</div>
         </div>
 
         <!-- 1. VAZIFASI (NIMA QILADI?) -->
@@ -379,9 +406,11 @@
   <canvas id="captureCanvas" style="display: none;"></canvas>
 
   <!-- SCRIPTS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet" defer></script>
   <script src="devices_data.js"></script>
+  <script src="model3d.js" defer></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -646,6 +646,236 @@ void setup() {
 void loop() {}`,
     applications: "Portativ aqlli soatlar, termometrlar, tibbiy oksimetrlar, kichik robotlar ekrani.",
     keywords: ["oled", "display", "ssd1306", "i2c", "screen", "ekran", "displey"]
+  },
+  {
+    id: "mouse",
+    name: "Kompyuter Sichqonchasi",
+    category: "Tashqi Kompyuter Qurilmalari (Kiritish)",
+    en_name: "Computer Mouse",
+    icon: "🖱️",
+    summary: "Ekrandagi kursorni boshqarish va kompyuter buyruqlarini tanlash uchun asosiy kiritish qurilmasi.",
+    purpose: "Foydalanuvchi qo'lining harakatini raqamli koordinatalarga aylantirib, ekrandagi kursorni siljitadi hamda tugmalar va g'ildirak yordamida dasturlarni boshqaradi.",
+    how_it_works: "Pastki qismidagi optik yoki lazer datchik sirtni soniyasiga minglab marta suratga olib, siljish yo'nalishi va tezligini aniqlaydi va USB yoki Bluetooth orqali kompyuterga uzatadi.",
+    structure: [
+      { part: "Chap va O'ng Tugmalar", desc: "Ob'ektlarni tanlash, ochish va kontekst menyusini chaqirish uchun mikrotugmalar." },
+      { part: "Skroll G'ildiragi (Scroll Wheel)", desc: "Sahifalarni yuqoriga-pastga aylantirish va o'rta tugma vazifasini bajaradi." },
+      { part: "Optik/Lazer Sensor", desc: "Stol sirtidagi harakatni yuqori aniqlikda (DPI) o'qiydigan datchik." }
+    ],
+    specs: {
+      "Sezgirlik (DPI)": "800 – 16000 DPI",
+      "Ulanish": "USB simli / 2.4GHz / Bluetooth",
+      "Tugmalar soni": "3 – 8 ta",
+      "Turi": "Optik / Lazer"
+    },
+    applications: "Ofis ishlari, grafik dizayn, 3D modellashtirish, dasturlash va kompyuter o'yinlari.",
+    keywords: ["mouse", "sichqoncha", "mishka", "optical mouse", "wireless mouse", "cursor"]
+  },
+  {
+    id: "monitor",
+    name: "Kompyuter Monitori",
+    category: "Tashqi Kompyuter Qurilmalari (Chiqarish)",
+    en_name: "Computer Monitor / Display",
+    icon: "🖥️",
+    summary: "Kompyuterdan kelayotgan grafik, matn va video ma'lumotlarni ekranda tasvirlab beruvchi asosiy chiqarish qurilmasi.",
+    purpose: "Videokartadan uzatilgan raqamli signallarni inson ko'zi ko'radigan rangli piksellar tasviriga aylantiradi.",
+    how_it_works: "HDMI, DisplayPort yoki VGA kabeli orqali tasvir signali qabul qilinadi. Ekran matritsasidagi (IPS, VA, OLED) millionlab piksellar yoritilib, sekundiga 60–240 marta yangilanadi.",
+    structure: [
+      { part: "LCD / OLED Matritsa", desc: "Tasvirni hosil qiluvchi asosiy suyuq kristalli yoki organik diodli ekran qatlami." },
+      { part: "Orqa Yoritish (LED Backlight)", desc: "Ekranning yorqinligini ta'minlovchi yorug'lik manbai." },
+      { part: "Taglik (Stend) va Portlar", desc: "Monitorni ushlab turuvchi oyoq hamda HDMI/DisplayPort ulagichlari." }
+    ],
+    specs: {
+      "O'lchami": "21.5 – 34 dyuym",
+      "Ruxsat (Resolution)": "Full HD (1920x1080) / 4K",
+      "Yangilanish tezligi": "60 Hz – 240 Hz",
+      "Matritsa turi": "IPS / VA / OLED"
+    },
+    applications: "Ta'lim, dasturlash, video montaj, dizayn, ofis va o'yin tizimlari.",
+    keywords: ["monitor", "screen", "display", "ekran", "lcd", "led monitor"]
+  },
+  {
+    id: "keyboard",
+    name: "Klaviatura",
+    category: "Tashqi Kompyuter Qurilmalari (Kiritish)",
+    en_name: "Computer Keyboard",
+    icon: "⌨️",
+    summary: "Matn, raqam va tezkor buyruqlarni kompyuterga kiritish uchun mo'ljallangan tugmalar majmuasi.",
+    purpose: "Har bir bosilgan tugma kodini (Scan Code) kompyuterga uzatib, matn yozish va tizimni boshqarish imkonini beradi.",
+    how_it_works: "Tugma bosilganda uning ostidagi membrana yoki mexanik kontakt tutashadi. Ichki kontroller qaysi tugma bosilganini aniqlab, USB/Bluetooth orqali operatsion tizimga yuboradi.",
+    structure: [
+      { part: "Alifbo-Raqam Tugmalari", desc: "Matn va sonlarni kiritish uchun asosiy klavishlar (QWERTY)." },
+      { part: "Funksional Tugmalar (F1–F12)", desc: "Tizim va dasturlarda tezkor buyruqlarni bajarish uchun." },
+      { part: "Kontroller Platasi", desc: "Tugma signallarini raqamli kodga aylantiruvchi ichki mikrosxema." }
+    ],
+    specs: {
+      "Turi": "Membranali / Mexanik",
+      "Tugmalar soni": "104 ta (to'liq) yoki 60-80%",
+      "Ulanish": "USB / Bluetooth / 2.4GHz",
+      "Yoritish": "RGB / Oq LED (ixtiyoriy)"
+    },
+    applications: "Matn terish, dasturlash, buxgalteriya, o'yinlar va server boshqaruvi.",
+    keywords: ["keyboard", "klaviatura", "qwerty", "mechanical keyboard", "keys"]
+  },
+  {
+    id: "printer",
+    name: "Printer",
+    category: "Tashqi Kompyuter Qurilmalari (Chiqarish)",
+    en_name: "Printer",
+    icon: "🖨️",
+    summary: "Kompyuterdagi elektron hujjat va rasmlarni qog'ozga chop etuvchi tashqi qurilma.",
+    purpose: "Raqamli matn va grafikalarni siyoh yoki toner yordamida qog'oz yuzasiga aniq ko'chirib beradi.",
+    how_it_works: "Lazerli printerda lazer nuri barabanga tasvir tushiradi va kukun (toner) qog'ozga qizdirib yopishtiriladi. Siyohli printerda esa mikroskopik teshiklardan suyuq bo'yoq purkaladi.",
+    structure: [
+      { part: "Qog'oz Tortish Mexanizmi", desc: "Qog'oz varaqlarini navbat bilan ichkariga uzatuvchi roliklar." },
+      { part: "Kartrij (Toner / Siyoh)", desc: "Chop etish uchun bo'yoq saqlanadigan almashtiriladigan idish." },
+      { part: "Chop Etish Boshi / Baraban", desc: "Tasvirni bevosita qog'ozga tushiruvchi asosiy qism." }
+    ],
+    specs: {
+      "Turi": "Lazerli / Siyohli (Inkjet)",
+      "Chop etish tezligi": "15 – 40 bet/daq",
+      "Ruxsat": "600x600 – 4800x1200 DPI",
+      "Ulanish": "USB / Wi-Fi / Ethernet"
+    },
+    applications: "Ofis hujjatlari, o'quv materiallari, fotosuratlar va chizmalarni chop etish.",
+    keywords: ["printer", "laser printer", "inkjet", "chop etish", "scanner"]
+  },
+  {
+    id: "webcam",
+    name: "Veb-kamera",
+    category: "Tashqi Kompyuter Qurilmalari (Kiritish)",
+    en_name: "Webcam",
+    icon: "📷",
+    summary: "Real vaqtda video tasvirni kompyuterga uzatuvchi raqamli kamera.",
+    purpose: "Videoqo'ng'iroqlar, onlayn darslar, striming va kompyuter ko'rishi (Computer Vision) tizimlari uchun tasvir yozib oladi.",
+    how_it_works: "Ob'ektiv orqali tushgan yorug'lik CMOS matritsaga uriladi va elektr signaliga aylanadi. Ichki protsessor uni siqib, USB orqali kompyuterga uzatadi.",
+    structure: [
+      { part: "Shisha Linza (Ob'ektiv)", desc: "Yorug'likni yig'ib, aniq fokus hosil qiladi." },
+      { part: "CMOS Tasvir Sensori", desc: "Yorug'likni raqamli piksel ma'lumotiga aylantiruvchi chip." },
+      { part: "O'rnatilgan Mikrofon", desc: "Tasvir bilan birga ovozni ham yozib oladi." }
+    ],
+    specs: {
+      "Ruxsat": "720p HD / 1080p Full HD / 4K",
+      "Kadr tezligi": "30 – 60 FPS",
+      "Ulanish": "USB 2.0 / USB 3.0",
+      "Fokus": "Avtofokus (AF)"
+    },
+    applications: "Zoom/Teams uchrashuvlari, masofaviy ta'lim, AI yuz/qurilma tanish tizimlari.",
+    keywords: ["webcam", "veb-kamera", "camera", "web camera", "kamera"]
+  },
+  {
+    id: "speaker",
+    name: "Akustik Kalonka (Karnay)",
+    category: "Tashqi Kompyuter Qurilmalari (Chiqarish)",
+    en_name: "Computer Speakers",
+    icon: "🔊",
+    summary: "Kompyuterdan kelayotgan elektr audio signallarini eshitiladigan tovush to'lqinlariga aylantiruvchi qurilma.",
+    purpose: "Musiqa, video, o'yin va tizim tovushlarini baland va sifatli eshittirish.",
+    how_it_works: "Elektr toki g'altak orqali o'tganda magnit maydon hosil bo'ladi va u membranani tebratadi. Tebranish havoda tovush to'lqinlarini yaratadi.",
+    structure: [
+      { part: "Dinamik (Diffuzor va Magnit)", desc: "Elektr signalini mexanik tebranish va tovushga aylantiruvchi qism." },
+      { part: "Kuchaytirgich (Amplifier)", desc: "Kuchsiz audio signalni karnay uchun yetarli quvvatga oshiradi." },
+      { part: "Ovoz Boshqaruv Tugmasi", desc: "Tovush balandligi va bass darajasini sozlash uchun." }
+    ],
+    specs: {
+      "Quvvat": "5W – 60W RMS",
+      "Chastota diapazoni": "50 Hz – 20 kHz",
+      "Ulanish": "3.5mm AUX / USB / Bluetooth",
+      "Tizim": "2.0 (Stereo) yoki 2.1 (Sabvuferli)"
+    },
+    applications: "Multimediya taqdimotlari, musiqa tinglash, kino ko'rish va ovozli ogohlantirishlar.",
+    keywords: ["speaker", "speakers", "kalonka", "karnay", "loudspeaker", "audio"]
+  },
+  {
+    id: "headphones",
+    name: "Quloqchin (Naushnik)",
+    category: "Tashqi Kompyuter Qurilmalari (Chiqarish)",
+    en_name: "Headphones / Headset",
+    icon: "🎧",
+    summary: "Tovushni boshqa odamlarga xalaqit bermasdan individual tinglash uchun mo'ljallangan audio qurilma.",
+    purpose: "Shaxsiy audio tinglash, ovoz yozish va shovqinni izolyatsiya qilish.",
+    how_it_works: "Har bir quloqchindagi kichik dinamiklar (driver) elektr audio signalini tovushga aylantiradi. Ko'pchiligida muloqot uchun mikrofon ham mavjud.",
+    structure: [
+      { part: "Akustik Drayverlar", desc: "Chap va o'ng quloq uchun tovush hosil qiluvchi mini-dinamiklar." },
+      { part: "Yumshoq Yostiqchalar (Ambushyura)", desc: "Quloqqa qulay o'tirish va tashqi shovqinni to'sish uchun." },
+      { part: "Mikrofon (Garniturada)", desc: "Ovozli muloqot va yozuv uchun." }
+    ],
+    specs: {
+      "Chastota": "20 Hz – 20 kHz",
+      "Qarshilik": "16 – 32 Om",
+      "Ulanish": "3.5mm Jack / USB / Bluetooth",
+      "Qo'shimcha": "Shovqin bostirish (ANC)"
+    },
+    applications: "Onlayn darslar, audio montaj, o'yinlar va videoqo'ng'iroqlar.",
+    keywords: ["headphones", "headset", "naushnik", "quloqchin", "earphones"]
+  },
+  {
+    id: "usb_flash",
+    name: "USB Fleshka (Flesh-xotira)",
+    category: "Tashqi Kompyuter Qurilmalari (Saqlash)",
+    en_name: "USB Flash Drive",
+    icon: "💾",
+    summary: "Ma'lumotlarni saqlash va bir kompyuterdan boshqasiga ko'chirish uchun ixcham energiyaga bog'liq bo'lmagan xotira qurilmasi.",
+    purpose: "Hujjatlar, rasmlar, videolar va dasturlarni cho'ntakda olib yurish va tezkor almashish.",
+    how_it_works: "Ichidagi NAND flesh-xotira mikrosxemasi elektr zaryadlarini saqlab qoladi, shu sababli tok uzilganda ham ma'lumotlar o'chmaydi.",
+    structure: [
+      { part: "USB Ulagich (Type-A / Type-C)", desc: "Kompyuter portiga ulanadigan metall kontaktli qism." },
+      { part: "NAND Flash Chip", desc: "Barcha fayllar saqlanadigan asosiy xotira kristalli." },
+      { part: "USB Kontroller", desc: "Ma'lumotlarni o'qish va yozishni boshqaruvchi mikrosxema." }
+    ],
+    specs: {
+      "Hajmi": "16 GB – 1 TB",
+      "Interfeys": "USB 2.0 / USB 3.2",
+      "O'qish tezligi": "30 – 400 MB/s",
+      "Korpus": "Plastik yoki metall"
+    },
+    applications: "Fayl almashish, operatsion tizim o'rnatish (Bootable USB), zaxira nusxa saqlash.",
+    keywords: ["usb", "flash drive", "fleshka", "thumb drive", "pendrive", "memory stick"]
+  },
+  {
+    id: "laptop",
+    name: "Noutbuk",
+    category: "Portativ Kompyuter Qurilmalari",
+    en_name: "Laptop / Notebook",
+    icon: "💻",
+    summary: "Ekran, klaviatura, sensor panel va akkumulyatorni bitta ixcham korpusga jamlagan ko'chma kompyuter.",
+    purpose: "Istalgan joyda to'laqonli kompyuter vazifalarini (dasturlash, dizayn, ofis, internet) avtonom ravishda bajarish.",
+    how_it_works: "Ichki batareya barcha tugunlarni quvvatlaydi. Bitta korpusda ona plata, protsessor, SSD, operativ xotira va sovutish tizimi joylashgan.",
+    structure: [
+      { part: "Yuqori Qopqoq (Ekran va Veb-kamera)", desc: "Tasvirni ko'rsatuvchi displey va videoaloqa kamerasi." },
+      { part: "Klaviatura va Tachpad (Touchpad)", desc: "Matn kiritish va sichqoncha o'rnini bosuvchi sensor panel." },
+      { part: "Akkumulyator va Portlar", desc: "Avtonom ishlash batareyasi hamda USB/HDMI ulagichlari." }
+    ],
+    specs: {
+      "Ekran": "13.3 – 17.3 dyuym",
+      "Akkumulyator": "4 – 12 soat avtonom ishlash",
+      "Xotira": "8–32 GB RAM, 256 GB–2 TB SSD",
+      "Vazni": "1.1 – 2.5 kg"
+    },
+    applications: "Talabalar, dasturchilar, biznes, dizaynerlar va masofaviy ish.",
+    keywords: ["laptop", "notebook", "noutbuk", "kompyuter", "macbook", "ultrabook"]
+  },
+  {
+    id: "microphone",
+    name: "Mikrofon",
+    category: "Tashqi Kompyuter Qurilmalari (Kiritish)",
+    en_name: "Microphone",
+    icon: "🎙️",
+    summary: "Inson ovozi va tashqi tovushlarni elektr signaliga aylantirib kompyuterga kirituvchi qurilma.",
+    purpose: "Ovoz yozish, podkastlar, onlayn muloqot va ovozli buyruqlar (Speech-to-Text) tizimlari uchun.",
+    how_it_works: "Tovush to'lqinlari yupqa membranani tebratadi. Kondensator yoki dinamik kapsula bu tebranishni elektr signaliga aylantiradi.",
+    structure: [
+      { part: "Himoya To'ri (Grille)", desc: "Kapsulani zarba va havo oqimidan himoyalaydi." },
+      { part: "Akustik Kapsula", desc: "Tovush to'lqinini elektr signaliga aylantiruvchi sezgir element." },
+      { part: "Taglik va USB/XLR Ulagich", desc: "Stolda turishini va kompyuterga ulanishini ta'minlaydi." }
+    ],
+    specs: {
+      "Turi": "Kondensatorli / Dinamik",
+      "Yo'nalganligi": "Kardioid / Har tomonlama",
+      "Chastota": "20 Hz – 20 kHz",
+      "Ulanish": "USB / 3.5mm / XLR"
+    },
+    applications: "Video darslar yozish, striming, studiya ovoz yozuvi, ovozli qidiruv.",
+    keywords: ["microphone", "mic", "mikrofon", "condenser mic", "audio input"]
   }
 ];
 
