@@ -668,6 +668,15 @@ void loop() {}`,
       "Turi": "Optik / Lazer"
     },
     applications: "Ofis ishlari, grafik dizayn, 3D modellashtirish, dasturlash va kompyuter o'yinlari.",
+    wiring: "USB HID (Human Interface Device) protokoli orqali 125–1000 Hz chastotada X/Y siljish va tugma holatini uzatadi.",
+    code_sample: `# Python (pynput) orqali sichqoncha koordinatasini o'qish
+from pynput import mouse
+
+def on_move(x, y):
+    print(f"Kursor joylashuvi: ({x}, {y})")
+
+with mouse.Listener(on_move=on_move) as listener:
+    listener.join()`,
     keywords: ["mouse", "sichqoncha", "mishka", "optical mouse", "wireless mouse", "cursor"]
   },
   {
@@ -691,6 +700,11 @@ void loop() {}`,
       "Matritsa turi": "IPS / VA / OLED"
     },
     applications: "Ta'lim, dasturlash, video montaj, dizayn, ofis va o'yin tizimlari.",
+    wiring: "HDMI 2.1 / DisplayPort 1.4 / USB-C (DisplayPort Alt Mode) orqali 60–240 Hz raqamli video oqimi qabul qiladi.",
+    code_sample: `// JavaScript orqali monitor o'lchami va piksellar zichligini aniqlash
+console.log("Ekran:", window.screen.width, "x", window.screen.height);
+console.log("Pixel Ratio:", window.devicePixelRatio);
+console.log("Rang chuqurligi:", window.screen.colorDepth + "-bit");`,
     keywords: ["monitor", "screen", "display", "ekran", "lcd", "led monitor"]
   },
   {
@@ -714,6 +728,11 @@ void loop() {}`,
       "Yoritish": "RGB / Oq LED (ixtiyoriy)"
     },
     applications: "Matn terish, dasturlash, buxgalteriya, o'yinlar va server boshqaruvi.",
+    wiring: "USB HID klaviatura skan-kodlari (Scan Codes) matritsa (Row x Column) skanerlash orqali uzatiladi.",
+    code_sample: `// JavaScript da bosilgan klaviatura tugmasini ushlash
+window.addEventListener("keydown", (e) => {
+  console.log(\`Tugma: \${e.key} | Kod: \${e.code}\`);
+});`,
     keywords: ["keyboard", "klaviatura", "qwerty", "mechanical keyboard", "keys"]
   },
   {
@@ -760,6 +779,15 @@ void loop() {}`,
       "Fokus": "Avtofokus (AF)"
     },
     applications: "Zoom/Teams uchrashuvlari, masofaviy ta'lim, AI yuz/qurilma tanish tizimlari.",
+    wiring: "UVC (USB Video Class) standarti bo'yicha MJPEG yoki YUV video oqimini to'g'ridan-to'g'ri OS ga beradi.",
+    code_sample: `# Python OpenCV orqali veb-kameradan kadr olish
+import cv2
+cap = cv2.VideoCapture(0)
+ret, frame = cap.read()
+if ret:
+    cv2.imshow("TechVision Kamera", frame)
+    cv2.waitKey(0)
+cap.release()`,
     keywords: ["webcam", "veb-kamera", "camera", "web camera", "kamera"]
   },
   {
@@ -875,7 +903,202 @@ void loop() {}`,
       "Ulanish": "USB / 3.5mm / XLR"
     },
     applications: "Video darslar yozish, striming, studiya ovoz yozuvi, ovozli qidiruv.",
+    wiring: "USB Audio Class (ADC 16/24-bit, 48 kHz) yoki 3.5mm TRS analog kirish orqali ulanadi.",
+    code_sample: `// Brauzerda Web Audio API orqali mikrofon ovozini olish
+navigator.mediaDevices.getUserMedia({ audio: true })
+  .then(stream => console.log("Mikrofon faol:", stream.getAudioTracks()[0].label));`,
     keywords: ["microphone", "mic", "mikrofon", "condenser mic", "audio input"]
+  },
+  {
+    id: "scanner",
+    name: "Hujjat Skaneri",
+    category: "Tashqi Kompyuter Qurilmalari (Kiritish)",
+    en_name: "Document Scanner",
+    icon: "📠",
+    summary: "Qog'ozdagi hujjat, rasm va chizmalarni raqamli tasvirga aylantirib kompyuterga kirituvchi qurilma.",
+    purpose: "Matn va fotosuratlarni yuqori aniqlikda (DPI) raqamlashtirish va OCR (matnni tanish) dasturlariga uzatish.",
+    how_it_works: "Yorug'lik lampasi qog'ozni yoritadi, qaytgan nur ko'zgular orqali CCD yoki CIS optik datchikka tushib elektr signallariga aylanadi.",
+    structure: [
+      { part: "Shisha Oyna va Qopqoq", desc: "Hujjatni tekis bosib turish uchun." },
+      { part: "Harakatlanuvchi Optik Kareta (CIS/CCD)", desc: "Qog'oz bo'ylab yurib piksellarni o'qiydi." },
+      { part: "Qadamli Dvigatel (Stepper Motor)", desc: "Karetani aniq qadamlar bilan siljitadi." }
+    ],
+    specs: {
+      "Optik ruxsat": "1200 – 4800 DPI",
+      "Rang chuqurligi": "24-bit / 48-bit",
+      "Format": "A4 / A3",
+      "Interfeys": "USB 2.0 / USB 3.0 / Wi-Fi"
+    },
+    applications: "Arxivlashtirish, hujjat aylanishi, OCR matn ajratish, dizayn.",
+    wiring: "TWAIN / WIA / SANE drayver protokollari orqali USB orqali tasvir uzatadi.",
+    keywords: ["scanner", "skaner", "flatbed", "document scanner"]
+  },
+  {
+    id: "projector",
+    name: "Multimediya Proyektor",
+    category: "Tashqi Kompyuter Qurilmalari (Chiqarish)",
+    en_name: "Multimedia Projector",
+    icon: "📽️",
+    summary: "Kompyuter tasvirini katta devor yoki maxsus ekranga yorug'lik nuri orqali tushirib beruvchi qurilma.",
+    purpose: "Darslar, taqdimotlar, konferensiyalar va uy kinoteatrlarida katta o'lchamli tasvir ko'rsatish.",
+    how_it_works: "Kuchli LED yoki lazer lampa nuri DLP mikroyoqlar yoki 3LCD matritsa orqali o'tib, ob'ektiv yordamida katta ekranga fokuslanadi.",
+    structure: [
+      { part: "Yorug'lik Manbai (Lazer / LED / Lampa)", desc: "Yuqori lyumenli yorug'lik oqimi yaratadi." },
+      { part: "DLP / LCD Matritsa", desc: "Tasvir piksellarini shakllantiradi." },
+      { part: "Fokuslash Ob'ektivi va Kuler", desc: "Tasvirni tiniqlashtiradi va lampani sovutadi." }
+    ],
+    specs: {
+      "Yorqinlik": "2500 – 5000 ANSI Lumen",
+      "Ruxsat": "Full HD (1920x1080) / 4K",
+      "Ekran o'lchami": "50 – 300 dyuym",
+      "Portlar": "HDMI / VGA / USB"
+    },
+    applications: "Universitet ma'ruzalari, taqdimotlar, kinoteatrlar.",
+    wiring: "HDMI / DisplayPort kabeli orqali kompyuterga ikkinchi ekran sifatida ulanadi.",
+    keywords: ["projector", "proyektor", "beamer", "dlp"]
+  },
+  {
+    id: "system_unit",
+    name: "Tizim Bloki (Desktop PC)",
+    category: "Asosiy Kompyuter Tizimlari",
+    en_name: "Desktop Computer System Unit",
+    icon: "🖥️",
+    summary: "Kompyuterning barcha ichki hisoblash tugunlarini (CPU, GPU, RAM, SSD, PSU) o'zida jamlagan asosiy korpus.",
+    purpose: "Og'ir dasturlash, kompyuter grafikasi, AI modellarni o'qitish, server va o'yin vazifalarini yuqori quvvatda bajarish.",
+    how_it_works: "Quvvat bloki barcha qismlarni tok bilan ta'minlaydi, ona plata esa protsessor, tezkor xotira va videokarta o'rtasida tezkor ma'lumot almashinuvini boshqaradi.",
+    structure: [
+      { part: "Metall Korpus va Ventilyatorlar", desc: "Qismlarni himoyalaydi va havo aylanishini ta'minlaydi." },
+      { part: "Ona Plata, CPU va RAM", desc: "Asosiy hisoblash va mantiqiy markaz." },
+      { part: "Old/Orqa I/O Paneli", desc: "USB, Audio, Ethernet, HDMI/DisplayPort chiqishlari." }
+    ],
+    specs: {
+      "Form-faktor": "ATX / Micro-ATX / Mini-ITX",
+      "Sovutish": "Havo (Air) yoki Suyuq (AIO Liquid)",
+      "Quvvat": "500W – 1000W",
+      "Portlar": "USB 3.2, Type-C, RJ45, Audio"
+    },
+    applications: "Dasturiy ta'minot ishlab chiqish, 3D render, ML/AI, kibersport.",
+    keywords: ["system unit", "tizim bloki", "desktop pc", "computer case", "pc tower"]
+  },
+  {
+    id: "graphics_tablet",
+    name: "Grafik Planshet",
+    category: "Tashqi Kompyuter Qurilmalari (Kiritish)",
+    en_name: "Graphics Drawing Tablet",
+    icon: "✏️",
+    summary: "Maxsus stilus (ruchka) yordamida kompyuterga qo'lda chizish, 3D haykaltaroshlik va yozish imkonini beruvchi qurilma.",
+    purpose: "Raqamli rassomlik, UI/UX dizayn, Blender 3D modellashtirish va onlayn darslarda doska sifatida yozish.",
+    how_it_works: "Planshet yuzasi ostidagi elektromagnit rezonans (EMR) panjarasi ruchkaning aniq koordinatasini, egilish burchagini va bosim kuchini o'qiydi.",
+    structure: [
+      { part: "Sensorli Chizish Maydoni", desc: "EMR datchiklar joylashgan ishchi yuza." },
+      { part: "Batareyasiz Stilus (Ruchka)", desc: "8192 darajagacha bosimni sezadi." },
+      { part: "Tezkor Tugmalar (ExpressKeys)", desc: "Ctrl+Z, Brush kabi buyruqlar uchun." }
+    ],
+    specs: {
+      "Bosim sezgirligi": "4096 – 8192 daraja",
+      "Aniqlik (LPI)": "5080 LPI",
+      "Ulanish": "USB-C / Bluetooth",
+      "O'lcham": "S / M / L"
+    },
+    applications: "2D/3D dizayn, animatsiya, elektron imzo, ta'lim.",
+    keywords: ["graphics tablet", "wacom", "drawing tablet", "grafik planshet", "stylus"]
+  },
+  {
+    id: "gamepad",
+    name: "Geympad (O'yin Kontrolleri)",
+    category: "Tashqi Kompyuter Qurilmalari (Kiritish)",
+    en_name: "Gamepad Controller",
+    icon: "🎮",
+    summary: "O'yinlar, dronlar va robotlarni ikki qo'l bilan qulay boshqarish uchun mo'ljallangan kontroller.",
+    purpose: "Analog joystiklar, triggerlar va tebranish (vibro) motorlari orqali aniq va qulay boshqaruv.",
+    how_it_works: "Analog stiklar ichidagi potentsiometr yoki Hall-effekt datchiklari burchakni o'lchaydi, mikrokontroller esa XInput/HID orqali kompyuterga uzatadi.",
+    structure: [
+      { part: "Analog Stiklar (L/R)", desc: "360° yo'nalishni silliq boshqarish uchun." },
+      { part: "D-Pad va A/B/X/Y Tugmalari", desc: "Raqamli buyruqlar kiritish uchun." },
+      { part: "Vibro-motorlar", desc: "Taktil teskari aloqa (Force Feedback) beradi." }
+    ],
+    specs: {
+      "Protokol": "XInput / DirectInput / HID",
+      "Ulanish": "USB-C / Bluetooth / 2.4GHz",
+      "Datchik": "Potentsiometr / Hall Effect",
+      "Batareya": "800 – 1500 mAh"
+    },
+    applications: "O'yin dasturlash (Unity/Unreal test), robototexnika boshqaruvi, simulyatorlar.",
+    code_sample: `// JavaScript Gamepad API orqali geympadni o'qish
+window.addEventListener("gamepadconnected", (e) => {
+  console.log("Geympad ulandi:", e.gamepad.id);
+});`,
+    keywords: ["gamepad", "joystick", "controller", "geympad", "xbox controller"]
+  },
+  {
+    id: "ups",
+    name: "UPS (Uzluksiz Quvvat Manbai)",
+    category: "Elektr Ta'minoti Qurilmalari",
+    en_name: "Uninterruptible Power Supply (UPS)",
+    icon: "🔋",
+    summary: "Elektr toki o'chib qolganda kompyuterni darhol ichki akkumulyatordan quvvatlab turuvchi himoya qurilmasi.",
+    purpose: "Kuchlanish sakrashlaridan himoyalash va tok o'chganda ochiq kod/hujjatlarni saqlab olish uchun vaqt berish.",
+    how_it_works: "Oddiy holatda tokni filtrlab uzatadi va batareyani zaryadlaydi; tok uzilganda 4–10 millisekundda inverter orqali 220V ga o'tkazadi.",
+    structure: [
+      { part: "Qo'rg'oshin-kislotali Akkumulyator", desc: "Zaxira energiyani saqlaydi." },
+      { part: "Inverter va AVR Stabilizator", desc: "12V DC ni 220V AC ga aylantiradi." },
+      { part: "Chiqish Rozetkalari va USB Port", desc: "Kompyuterga batareya holatini xabar beradi." }
+    ],
+    specs: {
+      "Quvvat": "600 VA – 2000 VA",
+      "O'tish vaqti": "4 – 8 ms",
+      "Avtonom vaqt": "10 – 40 daqiqa",
+      "Himoya": "Qisqa tutashuv va kuchlanishdan"
+    },
+    applications: "Server xonalari, ishchi kompyuterlar, tarmoq uskunalari.",
+    keywords: ["ups", "uninterruptible power supply", "bespereboynik", "stabilizator"]
+  },
+  {
+    id: "network_switch",
+    name: "Tarmoq Kommutatori (Switch)",
+    category: "Tarmoq Qurilmalari",
+    en_name: "Network Switch",
+    icon: "🔀",
+    summary: "Lokal tarmoqdagi (LAN) ko'plab kompyuter, printer va serverlarni bir-biriga bog'lovchi qurilma.",
+    purpose: "Ma'lumot paketlarini MAC-manzillar jadvali asosida faqat kerakli portga tezkor yo'naltirish.",
+    how_it_works: "Har bir ulangan qurilmaning MAC-manzilini xotirada saqlaydi va kadrni faqat manzil egasiga yuborib tarmoq tirbandligini yo'qotadi.",
+    structure: [
+      { part: "RJ45 Gigabit Portlari (5–48 ta)", desc: "Ethernet kabellarini ulash uchun." },
+      { part: "ASIC Kommutatsiya Chipi", desc: "Paketlar oqimini apparat darajasida tez uzatadi." },
+      { part: "Link/Activity LED Indikatorlari", desc: "Har bir port tezligi va faolligini ko'rsatadi." }
+    ],
+    specs: {
+      "Portlar": "8 / 16 / 24 ta RJ45",
+      "Tezlik": "100 Mbps / 1 Gbps / 10 Gbps",
+      "Ishlash darajasi": "OSI Layer 2 / Layer 3",
+      "Qo'shimcha": "PoE (Power over Ethernet)"
+    },
+    applications: "Universitet laboratoriyalari, ofis tarmoqlari, ma'lumot markazlari.",
+    keywords: ["switch", "network switch", "kommutator", "ethernet hub", "lan"]
+  },
+  {
+    id: "smartphone",
+    name: "Smartfon (Mobil Qurilma)",
+    category: "Portativ Kompyuter Qurilmalari",
+    en_name: "Smartphone",
+    icon: "📱",
+    summary: "Sensorli ekran, kamera, GPS va mobil protsessorga ega cho'ntak kompyuteri.",
+    purpose: "Aloqa, internet, mobil ilovalarni ishga tushirish va dasturchilar uchun Android/iOS dasturlarni sinash (USB Debugging).",
+    how_it_works: "ARM arxitekturali SoC (CPU+GPU+NPU) operatsion tizimni boshqaradi, sensorli ekran sig'imli (capacitive) teginishni o'qiydi.",
+    structure: [
+      { part: "AMOLED / IPS Sensorli Ekran", desc: "Bir vaqtning o'zida ham chiqarish, ham kiritish qurilmasi." },
+      { part: "ARM SoC va Xotira", desc: "Hisoblash, AI va grafikani bajaradi." },
+      { part: "Kamera, Akkumulyator va USB-C", desc: "Tasvir olish, quvvatlash va ADB ma'lumot almashish." }
+    ],
+    specs: {
+      "OS": "Android / iOS",
+      "Protsessor": "ARM 64-bit (8 yadroli)",
+      "Ulanish": "USB-C, Wi-Fi 6, Bluetooth 5.3, 5G",
+      "Sensorlar": "Akselerometr, Giroskop, GPS"
+    },
+    applications: "Mobil dasturlash (Flutter/React Native), AR/VR, kundalik aloqa.",
+    wiring: "USB kabel orqali kompyuterga ADB (Android Debug Bridge) rejimida ulanadi.",
+    keywords: ["smartphone", "phone", "smartfon", "iphone", "android", "cellular telephone", "mobile"]
   }
 ];
 

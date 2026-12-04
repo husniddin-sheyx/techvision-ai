@@ -32,7 +32,8 @@
     scene = new THREE.Scene();
 
     camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.set(0, 1.5, targetZoom);
+    camera.position.set(0, 1.2, targetZoom);
+    camera.lookAt(0, 0, 0);
 
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(width, height);
@@ -348,6 +349,14 @@
     if (text.includes('fleshka') || text.includes('flash drive')) return 'usb_flash';
     if (text.includes('noutbuk') || text.includes('laptop') || text.includes('notebook')) return 'laptop';
     if (text.includes('mikrofon') || text.includes('microphone')) return 'microphone';
+    if (text.includes('skaner') || text.includes('scanner')) return 'scanner';
+    if (text.includes('proyektor') || text.includes('projector')) return 'projector';
+    if (text.includes('tizim bloki') || text.includes('system unit') || text.includes('desktop pc')) return 'system_unit';
+    if (text.includes('planshet') || text.includes('graphics tablet') || text.includes('wacom')) return 'graphics_tablet';
+    if (text.includes('geympad') || text.includes('gamepad') || text.includes('joystick')) return 'gamepad';
+    if (text.includes('ups') || text.includes('uzluksiz quvvat')) return 'ups';
+    if (text.includes('kommutator') || text.includes('network switch')) return 'network_switch';
+    if (text.includes('smartfon') || text.includes('smartphone')) return 'smartphone';
     if (text.includes('arduino')) return 'arduino_uno';
     if (text.includes('raspberry')) return 'raspberry_pi';
     if (text.includes('ona plata') || text.includes('motherboard')) return 'motherboard';
@@ -809,6 +818,95 @@
         const capsule = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 16), mat(0x94a3b8, 0.7, 0.3));
         capsule.position.set(0, 0.75, 0);
         g.add(capsule);
+        break;
+      }
+
+      case 'scanner': {
+        addRoundedBox(g, 2.5, 0.32, 3.2, 0.15, 0, -0.2, 0, mat(0x18181b, 0.3, 0.45));
+        addRoundedBox(g, 2.1, 0.04, 2.75, 0.05, 0, -0.02, 0, mat(0x38bdf8, 0.8, 0.1, 0x0284c7)); // Scan glass
+        const lid = new THREE.Group();
+        lid.position.set(0, -0.02, -1.55);
+        lid.rotation.x = -0.35;
+        addRoundedBox(lid, 2.5, 0.1, 3.2, 0.15, 0, 0.05, 1.55, mat(0x27272a, 0.3, 0.4));
+        g.add(lid);
+        break;
+      }
+
+      case 'projector': {
+        addRoundedBox(g, 2.6, 0.75, 2.0, 0.22, 0, 0, 0, mat(0xe4e4e7, 0.2, 0.4));
+        const pLens = addCyl(g, 0.34, 0.36, 0.35, -0.65, 0, 1.05, mDarkChip, 32);
+        pLens.rotation.x = Math.PI / 2;
+        const pGlass = new THREE.Mesh(new THREE.SphereGeometry(0.28, 24, 16), mat(0x38bdf8, 0.9, 0.1, 0x0ea5e9));
+        pGlass.scale.set(1, 1, 0.4);
+        pGlass.position.set(-0.65, 0, 1.2);
+        g.add(pGlass);
+        addRoundedBox(g, 1.1, 0.45, 0.06, 0.04, 0.55, 0, 1.0, mBlackPlastic); // Vent
+        break;
+      }
+
+      case 'system_unit': {
+        // Tempered Glass Gaming/Dev PC Tower
+        addRoundedBox(g, 1.45, 2.8, 2.5, 0.12, 0, 0, 0, mat(0x18181b, 0.4, 0.4));
+        addRoundedBox(g, 0.04, 2.5, 2.2, 0.06, -0.73, 0, 0, mat(0x0f172a, 0.8, 0.1)); // Glass side
+        // Front RGB fans
+        [-0.75, 0, 0.75].forEach((y) => {
+          const f = createFan(0.36);
+          f.position.set(0, y, 1.26);
+          g.add(f);
+          animatedParts.push({ mesh: f, axis: 'z', speed: 0.12 });
+        });
+        break;
+      }
+
+      case 'graphics_tablet': {
+        addRoundedBox(g, 3.2, 0.12, 2.2, 0.15, 0, -0.1, 0, mat(0x18181b, 0.3, 0.4));
+        addRoundedBox(g, 2.5, 0.03, 1.7, 0.06, 0.2, -0.02, 0, mat(0x27272a, 0.2, 0.6));
+        for (let i = 0; i < 4; i++) {
+          addRoundedBox(g, 0.18, 0.05, 0.26, 0.03, -1.3, -0.02, -0.5 + i * 0.34, mat(0x38bdf8, 0.3, 0.4));
+        }
+        const pen = addCyl(g, 0.05, 0.03, 1.8, 0.2, 0.2, 0.2, mBlackPlastic);
+        pen.rotation.z = 1.1;
+        pen.rotation.y = 0.4;
+        break;
+      }
+
+      case 'gamepad': {
+        addRoundedBox(g, 2.4, 0.45, 1.35, 0.45, 0, 0, 0, mat(0x18181b, 0.3, 0.4));
+        const gripL = addCyl(g, 0.28, 0.22, 1.1, -1.0, -0.35, 0.45, mat(0x18181b, 0.3, 0.4));
+        gripL.rotation.x = 0.45; gripL.rotation.z = 0.25;
+        const gripR = addCyl(g, 0.28, 0.22, 1.1, 1.0, -0.35, 0.45, mat(0x18181b, 0.3, 0.4));
+        gripR.rotation.x = 0.45; gripR.rotation.z = -0.25;
+        addCyl(g, 0.2, 0.2, 0.18, -0.55, 0.28, -0.15, mat(0x38bdf8, 0.4, 0.3)); // Left stick
+        addCyl(g, 0.2, 0.2, 0.18, 0.35, 0.28, 0.25, mat(0x38bdf8, 0.4, 0.3)); // Right stick
+        [0x10b981, 0xef4444, 0x3b82f6, 0xf59e0b].forEach((c, i) => {
+          const ang = (i / 4) * Math.PI * 2;
+          addCyl(g, 0.09, 0.09, 0.1, 0.65 + Math.cos(ang) * 0.24, 0.26, -0.15 + Math.sin(ang) * 0.24, mat(c, 0.3, 0.4));
+        });
+        break;
+      }
+
+      case 'ups': {
+        addRoundedBox(g, 1.2, 1.9, 2.5, 0.12, 0, 0, 0, mat(0x18181b, 0.35, 0.45));
+        addRoundedBox(g, 0.7, 0.45, 0.06, 0.04, 0, 0.45, 1.26, mat(0x0284c7, 0.3, 0.2, 0x0ea5e9)); // LCD
+        addCyl(g, 0.1, 0.1, 0.08, 0, -0.1, 1.26, mat(0x10b981, 0.3, 0.3, 0x10b981)); // Power btn
+        break;
+      }
+
+      case 'network_switch': {
+        addRoundedBox(g, 3.6, 0.45, 1.4, 0.08, 0, 0, 0, mat(0x1e293b, 0.5, 0.35));
+        for (let i = 0; i < 8; i++) {
+          addBox(g, 0.24, 0.2, 0.1, -1.4 + i * 0.38, -0.04, 0.71, mDarkChip);
+          addBox(g, 0.08, 0.05, 0.05, -1.4 + i * 0.38, 0.12, 0.71, mat(0x10b981, 0.4, 0.2, 0x10b981));
+        }
+        break;
+      }
+
+      case 'smartphone': {
+        addRoundedBox(g, 1.25, 2.5, 0.14, 0.18, 0, 0, 0, mat(0x18181b, 0.6, 0.25));
+        const phoneScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 2.28), createCodeScreenTexture());
+        phoneScreen.position.set(0, 0, 0.075);
+        g.add(phoneScreen);
+        addRoundedBox(g, 0.45, 0.48, 0.05, 0.08, -0.3, 0.85, -0.09, mDarkChip); // Camera bump
         break;
       }
 

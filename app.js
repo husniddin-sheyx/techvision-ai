@@ -308,6 +308,10 @@ function mapImageNetToDevice(label) {
     { keys: ['keyboard', 'space bar', 'typewriter'], id: 'keyboard' },
     { keys: ['laptop', 'notebook'], id: 'laptop' },
     { keys: ['printer', 'photocopier'], id: 'printer' },
+    { keys: ['projector'], id: 'projector' },
+    { keys: ['scanner'], id: 'scanner' },
+    { keys: ['joystick', 'gamepad'], id: 'gamepad' },
+    { keys: ['cellular telephone', 'mobile phone', 'smartphone', 'iphone'], id: 'smartphone' },
     { keys: ['loudspeaker', 'speaker', 'subwoofer', 'cassette player'], id: 'speaker' },
     { keys: ['headphone', 'headset', 'earphone'], id: 'headphones' },
     { keys: ['microphone', 'mike'], id: 'microphone' },
@@ -419,10 +423,10 @@ async function callGeminiVision(dataUrl, apiKey) {
 Ushbu rasmdagi texnik qurilma yoki elektron komponentni aniqlang.
 Javobni FAQAT quyidagi JSON formatida qaytaring:
 {
-  "name": "Qurilmaning nomi (masalan: Arduino Uno, Ona plata, Multimetr)",
-  "category": "Kategoriya (masalan: Mikrokontrollerlar, Kompyuter jihozlari, Elektron komponentlar)",
+  "id": "agar quyidagilardan biri bo'lsa aniq ID sini yozing, bo'lmasa 'generic': mouse, monitor, keyboard, printer, laptop, speaker, headphones, usb_flash, webcam, microphone, scanner, projector, system_unit, graphics_tablet, gamepad, ups, network_switch, smartphone, arduino_uno, raspberry_pi, motherboard, cpu, ram, gpu, multimeter, resistor, capacitor, transistor, esp32, ultrasonic_sensor, ssd, power_supply, router, oscilloscope, oled_display",
+  "name": "Qurilmaning nomi (masalan: Kompyuter Sichqonchasi, Monitor, Arduino Uno)",
+  "category": "Kategoriya (masalan: Tashqi Kompyuter Qurilmalari, Elektron komponentlar)",
   "en_name": "Inglizcha nomi",
-  "icon": "mos emoji (masalan: 🔌, 🖲️, 📟)",
   "purpose": "Ushbu qurilma nima qilishi va uning asosiy vazifasi (o'zbek tilida 2-3 ta batafsil jumla)",
   "how_it_works": "Qanday ishlashi va ishlash prinsipi (o'zbek tilida)",
   "structure": [
@@ -433,7 +437,9 @@ Javobni FAQAT quyidagi JSON formatida qaytaring:
     "Xarakteristika 1": "Qiymati",
     "Xarakteristika 2": "Qiymati"
   },
-  "applications": "Qaysi sohalarda qo'llanilishi"
+  "applications": "Qaysi sohalarda qo'llanilishi",
+  "wiring": "Kompyuterga qanday interfeys/protokol orqali ulanishi (masalan: USB HID, HDMI, UVC, Bluetooth)",
+  "code_sample": "Dasturchilar uchun ushbu qurilma bilan ishlaydigan qisqa Python yoki JavaScript kod namunasi"
 }`;
 
   const requestBody = {
@@ -450,6 +456,11 @@ Javobni FAQAT quyidagi JSON formatida qaytaring:
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(requestBody)
   });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Gemini API xatosi (${response.status}): ${errText}`);
+  }
 
   const json = await response.json();
   const textOutput = json.candidates[0].content.parts[0].text;
@@ -481,7 +492,10 @@ function displayDeviceDetails(device, aiSourceLabel = '') {
   const iconMap = {
     mouse: 'mouse', monitor: 'monitor', keyboard: 'keyboard', printer: 'printer',
     laptop: 'laptop', speaker: 'speaker', headphones: 'headphones', usb_flash: 'hard-drive',
-    webcam: 'webcam', microphone: 'mic', arduino_uno: 'cpu', raspberry_pi: 'circuit-board',
+    webcam: 'webcam', microphone: 'mic', scanner: 'scan-line', projector: 'projector',
+    system_unit: 'pc-case', graphics_tablet: 'pen-tool', gamepad: 'gamepad-2',
+    ups: 'battery-charging', network_switch: 'network', smartphone: 'smartphone',
+    arduino_uno: 'cpu', raspberry_pi: 'circuit-board',
     motherboard: 'server', cpu: 'cpu', ram: 'memory-stick', gpu: 'tv',
     multimeter: 'gauge', resistor: 'activity', capacitor: 'battery-charging',
     transistor: 'sliders', esp32: 'wifi', ultrasonic_sensor: 'radar',
@@ -703,10 +717,23 @@ function renderCatalog(filterText = '') {
            d.category.toLowerCase().includes(q);
   });
 
+  const externalIds = ['monitor', 'keyboard', 'laptop', 'mouse', 'printer', 'speaker', 'headphones', 'usb_flash', 'webcam', 'microphone', 'scanner', 'projector', 'system_unit', 'graphics_tablet', 'gamepad', 'ups', 'network_switch', 'smartphone'];
+  filtered.sort((a, b) => {
+    const ia = externalIds.indexOf(a.id);
+    const ib = externalIds.indexOf(b.id);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return 0;
+  });
+
   const iconMap = {
     mouse: 'mouse', monitor: 'monitor', keyboard: 'keyboard', printer: 'printer',
     laptop: 'laptop', speaker: 'speaker', headphones: 'headphones', usb_flash: 'hard-drive',
-    webcam: 'webcam', microphone: 'mic', arduino_uno: 'cpu', raspberry_pi: 'circuit-board',
+    webcam: 'webcam', microphone: 'mic', scanner: 'scan-line', projector: 'projector',
+    system_unit: 'pc-case', graphics_tablet: 'pen-tool', gamepad: 'gamepad-2',
+    ups: 'battery-charging', network_switch: 'network', smartphone: 'smartphone',
+    arduino_uno: 'cpu', raspberry_pi: 'circuit-board',
     motherboard: 'server', cpu: 'cpu', ram: 'memory-stick', gpu: 'tv',
     multimeter: 'gauge', resistor: 'activity', capacitor: 'battery-charging',
     transistor: 'sliders', esp32: 'wifi', ultrasonic_sensor: 'radar',
@@ -777,6 +804,21 @@ const QUIZ_QUESTIONS = [
     q: "Kompyuterdan kelayotgan grafik va video ma'lumotlarni ekranda ko'rsatuvchi asosiy chiqarish qurilmasi qaysi?",
     options: ["Monitor", "Mikrofon", "Sichqoncha", "Quloqchin"],
     answer: 0
+  },
+  {
+    q: "Sichqoncha va klaviatura kompyuterga odatda qaysi standart protokol orqali ulanadi?",
+    options: ["SMTP", "USB HID", "FTP", "DNS"],
+    answer: 1
+  },
+  {
+    q: "Elektr toki o'chib qolganda kompyuterni darhol zaxira batareyadan quvvatlab turuvchi qurilma nima?",
+    options: ["UPS", "Switch", "Skaner", "Geympad"],
+    answer: 0
+  },
+  {
+    q: "Lokal tarmoqdagi (LAN) kompyuterlarni MAC-manzil bo'yicha bog'laydigan qurilma qaysi?",
+    options: ["Proyektor", "Tarmoq Kommutatori (Switch)", "Grafik planshet", "Kalonka"],
+    answer: 1
   }
 ];
 
@@ -842,8 +884,21 @@ saveApiKeyBtn.addEventListener('click', () => {
   geminiApiKey = geminiApiKeyInput.value.trim();
   localStorage.setItem('techvision_gemini_key', geminiApiKey);
   settingsModal.style.display = 'none';
-  showToast("API Kalit muvaffaqiyatli saqlandi!");
+  updateApiBtnStatus();
+  showToast(geminiApiKey ? "Gemini API kalit ulandi!" : "API kalit o'chirildi.");
 });
+
+function updateApiBtnStatus() {
+  if (!openSettingsBtn) return;
+  const label = openSettingsBtn.querySelector('span');
+  if (geminiApiKey) {
+    openSettingsBtn.classList.add('btn-live-active');
+    if (label) label.textContent = 'Gemini AI: Ulangan';
+  } else {
+    openSettingsBtn.classList.remove('btn-live-active');
+    if (label) label.textContent = 'Gemini AI API';
+  }
+}
 
 // ---------------- RESISTOR CALCULATOR LOGIC ----------------
 const COLOR_HEX_MAP = {
@@ -910,6 +965,7 @@ function updateResistorCalc() {
 
 // Initialize default view with external computer mouse
 window.addEventListener('DOMContentLoaded', () => {
+  updateApiBtnStatus();
   const defaultDev = DEVICES_DATABASE.find(d => d.id === 'mouse') || DEVICES_DATABASE[0];
   displayDeviceDetails(defaultDev);
   updateResistorCalc();
