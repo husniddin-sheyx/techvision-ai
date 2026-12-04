@@ -182,7 +182,11 @@
       fullBtn.addEventListener('click', () => {
         const isFull = card3d.classList.toggle('is-fullscreen');
         fullBtn.classList.toggle('active', isFull);
-        setTimeout(resize3D, 50);
+        renderer.domElement.style.display = 'none';
+        requestAnimationFrame(() => {
+          resize3D();
+          renderer.domElement.style.display = 'block';
+        });
       });
     }
 
@@ -1048,17 +1052,18 @@
         glbPath,
         (gltf) => {
           const loaded = gltf.scene;
-          const box = new THREE.Box3().setFromObject(loaded);
-          const size = box.getSize(new THREE.Vector3());
-          const center = box.getCenter(new THREE.Vector3());
-          const maxDim = Math.max(size.x, size.y, size.z) || 1;
-          const scale = 3.2 / maxDim;
-
-          loaded.scale.setScalar(scale);
-          loaded.position.sub(center.multiplyScalar(scale));
-
           const wrapper = new THREE.Group();
           wrapper.add(loaded);
+
+          const box = new THREE.Box3().setFromObject(loaded);
+          const size = box.getSize(new THREE.Vector3());
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          const scale = 3.2 / maxDim;
+          loaded.scale.setScalar(scale);
+
+          const scaledBox = new THREE.Box3().setFromObject(loaded);
+          const center = scaledBox.getCenter(new THREE.Vector3());
+          loaded.position.sub(center);
 
           loaded.traverse((obj) => {
             if (obj.isMesh) {

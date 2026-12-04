@@ -144,6 +144,7 @@ body {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 1.25rem;
+  min-width: 0;
 }
 
 /* NAVIGATION TABS */
@@ -456,6 +457,8 @@ body {
   border-radius: var(--radius-md);
   padding: 12px;
   margin-bottom: 1rem;
+  min-width: 0;
+  overflow: hidden;
 }
 .model3d-header {
   display: flex;
