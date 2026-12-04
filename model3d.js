@@ -38,6 +38,9 @@
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
@@ -169,6 +172,10 @@
       }
       currentGroup.rotation.y += (targetRotY - currentGroup.rotation.y) * 0.12;
       currentGroup.rotation.x += (targetRotX - currentGroup.rotation.x) * 0.12;
+      if (currentGroup.scale.x < 0.999) {
+        const s = currentGroup.scale.x + (1 - currentGroup.scale.x) * 0.14;
+        currentGroup.scale.set(s, s, s);
+      }
       currentGroup.children.forEach((child) => {
         if (child.userData && child.userData.basePos && child.userData.explodeOffset) {
           const factor = isExploded ? 1 : 0;
@@ -949,6 +956,7 @@
 
     const modelType = resolveModelType(device);
     currentGroup = buildDeviceModel(modelType);
+    currentGroup.scale.set(0.84, 0.84, 0.84);
     scene.add(currentGroup);
 
     if (isWireframe) {
