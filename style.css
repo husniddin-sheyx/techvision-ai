@@ -661,6 +661,47 @@ body {
   padding-left: 36px !important;
   margin-bottom: 0 !important;
 }
+.catalog-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.filter-pill {
+  background: var(--bg-dark);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.filter-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--text-main);
+}
+.filter-pill.active {
+  background: var(--primary-soft);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: var(--primary);
+}
+.model3d-card.is-fullscreen {
+  position: fixed;
+  inset: 16px;
+  z-index: 1500;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: #09090b;
+  border-color: var(--border-strong);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85);
+}
+.model3d-card.is-fullscreen .model3d-viewport {
+  flex: 1;
+  height: auto;
+}
 .catalog-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));

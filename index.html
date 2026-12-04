@@ -138,6 +138,12 @@
           <input type="text" id="catalogSearchInput" class="modal-input search-input"
             placeholder="Qurilma nomi bo'yicha qidirish..." />
         </div>
+        <div class="catalog-filters" id="catalogFilters">
+          <button class="filter-pill active" data-cat="all">Hammasi</button>
+          <button class="filter-pill" data-cat="external">Tashqi qurilmalar</button>
+          <button class="filter-pill" data-cat="internal">Ichki qismlar</button>
+          <button class="filter-pill" data-cat="iot">Tarmoq & IoT</button>
+        </div>
         <div class="catalog-grid" id="catalogList"></div>
       </div>
 
@@ -235,8 +241,17 @@
               <button class="btn-3d" id="btn3dWireframe" title="Karkas ko'rinishi">
                 <i data-lucide="grid" class="icon-xs"></i> Karkas
               </button>
+              <button class="btn-3d" id="btn3dZoomIn" title="Yaqinlashtirish">
+                <i data-lucide="zoom-in" class="icon-xs"></i>
+              </button>
+              <button class="btn-3d" id="btn3dZoomOut" title="Uzoqlashtirish">
+                <i data-lucide="zoom-out" class="icon-xs"></i>
+              </button>
               <button class="btn-3d" id="btn3dReset" title="Boshlang'ich holat">
-                <i data-lucide="crosshair" class="icon-xs"></i> Markaz
+                <i data-lucide="crosshair" class="icon-xs"></i>
+              </button>
+              <button class="btn-3d" id="btn3dFullscreen" title="To'liq ekran">
+                <i data-lucide="maximize-2" class="icon-xs"></i>
               </button>
             </div>
           </div>
@@ -369,9 +384,9 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet" defer></script>
-  <script src="devices_data.js?v=7"></script>
-  <script src="model3d.js?v=8"></script>
-  <script src="app.js?v=7"></script>
+  <script src="devices_data.js?v=9"></script>
+  <script src="model3d.js?v=9"></script>
+  <script src="app.js?v=9"></script>
   <script>
     if (window.lucide) {
       lucide.createIcons();

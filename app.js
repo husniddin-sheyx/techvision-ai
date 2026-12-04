@@ -708,9 +708,17 @@ document.querySelectorAll('.sample-chip').forEach(btn => {
 });
 
 // ---------------- CATALOG RENDERING ----------------
+let activeCatalogCategory = 'all';
+
 function renderCatalog(filterText = '') {
   catalogList.innerHTML = '';
+  const externalSet = ['monitor', 'keyboard', 'laptop', 'mouse', 'printer', 'scanner', 'projector', 'system_unit', 'graphics_tablet', 'gamepad', 'speaker', 'headphones', 'usb_flash', 'webcam', 'microphone', 'smartphone'];
+  const internalSet = ['motherboard', 'cpu', 'ram', 'gpu', 'ssd', 'power_supply', 'ups'];
+
   const filtered = DEVICES_DATABASE.filter(d => {
+    if (activeCatalogCategory === 'external' && !externalSet.includes(d.id)) return false;
+    if (activeCatalogCategory === 'internal' && !internalSet.includes(d.id)) return false;
+    if (activeCatalogCategory === 'iot' && (externalSet.includes(d.id) || internalSet.includes(d.id))) return false;
     const q = filterText.toLowerCase();
     return d.name.toLowerCase().includes(q) ||
            d.en_name.toLowerCase().includes(q) ||
@@ -761,6 +769,15 @@ function renderCatalog(filterText = '') {
 
 catalogSearchInput.addEventListener('input', (e) => {
   renderCatalog(e.target.value);
+});
+
+document.querySelectorAll('.filter-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    activeCatalogCategory = pill.getAttribute('data-cat') || 'all';
+    renderCatalog(catalogSearchInput.value);
+  });
 });
 
 // ---------------- INTERACTIVE QUIZ MODE ----------------

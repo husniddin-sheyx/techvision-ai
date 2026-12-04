@@ -112,7 +112,42 @@
     const autoBtn = document.getElementById('btn3dAutoRotate');
     const explodeBtn = document.getElementById('btn3dExplode');
     const wireBtn = document.getElementById('btn3dWireframe');
+    const zoomInBtn = document.getElementById('btn3dZoomIn');
+    const zoomOutBtn = document.getElementById('btn3dZoomOut');
     const resetBtn = document.getElementById('btn3dReset');
+    const fullBtn = document.getElementById('btn3dFullscreen');
+    const card3d = document.querySelector('.model3d-card');
+
+    function resize3D() {
+      if (!container || !renderer || !camera) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w > 0 && h > 0) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+    }
+
+    if (zoomInBtn) {
+      zoomInBtn.addEventListener('click', () => {
+        targetZoom = Math.max(2.6, targetZoom - 0.8);
+      });
+    }
+
+    if (zoomOutBtn) {
+      zoomOutBtn.addEventListener('click', () => {
+        targetZoom = Math.min(11, targetZoom + 0.8);
+      });
+    }
+
+    if (fullBtn && card3d) {
+      fullBtn.addEventListener('click', () => {
+        const isFull = card3d.classList.toggle('is-fullscreen');
+        fullBtn.classList.toggle('active', isFull);
+        setTimeout(resize3D, 50);
+      });
+    }
 
     if (autoBtn) {
       autoBtn.addEventListener('click', () => {
