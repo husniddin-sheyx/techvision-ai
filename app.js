@@ -765,6 +765,93 @@ function renderCatalog(filterText = '') {
     catalogList.appendChild(item);
   });
   if (window.lucide) lucide.createIcons();
+
+  if (filterText && filterText.trim().length >= 2) {
+    const onlineBtn = document.createElement('button');
+    onlineBtn.className = 'btn btn-primary';
+    onlineBtn.style.cssText = 'grid-column: 1 / -1; justify-content: center; margin-top: 6px;';
+    onlineBtn.innerHTML = `<i data-lucide="globe" class="icon-sm"></i><span>"${filterText.trim()}" ni Onlayn (Wikipedia / AI) dan topish</span>`;
+    onlineBtn.addEventListener('click', () => searchOnlineDevice(filterText.trim()));
+    catalogList.appendChild(onlineBtn);
+    if (window.lucide) lucide.createIcons();
+  }
+}
+
+async function searchOnlineDevice(query) {
+  showToast(`"${query}" bo'yicha onlayn ma'lumot qidirilmoqda...`);
+
+  // 1. Agar Gemini API ulangan bo'lsa, to'liq o'zbekcha pasport yaratish
+  if (geminiApiKey) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`;
+      const prompt = `Siz texnik qurilmalar va IT bo'yicha mutaxassissiz. "${query}" qurilmasi haqida FAQAT JSON formatida javob bering:
+{
+  "id": "generic",
+  "name": "${query}",
+  "category": "Texnik / Kompyuter Qurilmasi",
+  "en_name": "${query}",
+  "purpose": "Vazifasi (o'zbek tilida 2-3 jumla)",
+  "how_it_works": "Ishlash prinsipi (o'zbek tilida)",
+  "structure": [{"part": "Asosiy qism 1", "desc": "Vazifasi"}, {"part": "Asosiy qism 2", "desc": "Vazifasi"}],
+  "specs": {"Tur": "IT / Elektronika", "Interfeys": "Standart"},
+  "applications": "Qo'llanilish sohalari",
+  "wiring": "Ulanish tartibi",
+  "code_sample": "// ${query} uchun namuna"
+}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const txt = json.candidates[0].content.parts[0].text.replace(/```json/g, '').replace(/```/g, '').trim();
+        const parsed = JSON.parse(txt);
+        playSound('success');
+        displayDeviceDetails(parsed, 'Gemini AI Qidiruv');
+        return;
+      }
+    } catch (e) {
+      console.warn("Gemini search xatosi:", e);
+    }
+  }
+
+  // 2. Kalitsiz bepul Wikipedia API (UZ -> EN)
+  for (const lang of ['uz', 'en']) {
+    try {
+      const searchRes = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*`);
+      const searchJson = await searchRes.json();
+      const topTitle = searchJson?.query?.search?.[0]?.title;
+      if (!topTitle) continue;
+
+      const sumRes = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topTitle)}`);
+      if (!sumRes.ok) continue;
+      const sum = await sumRes.json();
+      if (sum && sum.extract) {
+        playSound('success');
+        displayDeviceDetails({
+          id: query.toLowerCase(),
+          name: sum.title || query,
+          category: `Wikipedia (${lang.toUpperCase()}) Onlayn Baza`,
+          en_name: topTitle,
+          purpose: sum.extract,
+          how_it_works: sum.description || "Wikipedia ochiq ensiklopediyasidan olingan texnik ma'lumot.",
+          structure: [
+            { part: "Manba", desc: `Wikipedia (${lang.toUpperCase()}) rasmiy maqolasi` },
+            { part: "To'liq havola", desc: sum.content_urls?.desktop?.page || "-" }
+          ],
+          specs: { "Manba": `Wikipedia ${lang.toUpperCase()}`, "Turi": sum.description || "Texnologiya" },
+          applications: "Ta'lim, tadqiqot va dasturlash amaliyoti."
+        }, `Wikipedia (${lang.toUpperCase()})`);
+        showToast(`Topildi: ${sum.title}`);
+        return;
+      }
+    } catch (e) {
+      console.warn(`Wikipedia (${lang}) xatosi:`, e);
+    }
+  }
+
+  showToast(`"${query}" bo'yicha ma'lumot topilmadi.`);
 }
 
 catalogSearchInput.addEventListener('input', (e) => {
