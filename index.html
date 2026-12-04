@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html lang="uz">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TechVision AI — Qurilmalarni Tanish va 3D Ko'rish Tizimi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
+
 <body>
 
   <!-- APPLICATION HEADER -->
@@ -99,7 +103,8 @@
             <i data-lucide="scan" class="icon-sm"></i>
             <span>Skanerlash va Tahlil</span>
           </button>
-          <button class="btn btn-secondary" id="liveScanBtn" style="display:none;" title="Kamerani avtomatik real-vaqtda tanish rejimi">
+          <button class="btn btn-secondary" id="liveScanBtn" style="display:none;"
+            title="Kamerani avtomatik real-vaqtda tanish rejimi">
             <i data-lucide="radio" class="icon-sm"></i>
             <span>Jonli AI: O'chiq</span>
           </button>
@@ -134,7 +139,8 @@
       <div id="tabContent-catalog" style="display:none;">
         <div class="search-wrap">
           <i data-lucide="search" class="icon-sm search-icon"></i>
-          <input type="text" id="catalogSearchInput" class="modal-input search-input" placeholder="Qurilma nomi bo'yicha qidirish..." />
+          <input type="text" id="catalogSearchInput" class="modal-input search-input"
+            placeholder="Qurilma nomi bo'yicha qidirish..." />
         </div>
         <div class="catalog-grid" id="catalogList"></div>
       </div>
@@ -142,14 +148,16 @@
       <!-- TAB 4: INTERACTIVE QUIZ VIEW -->
       <div id="tabContent-quiz" style="display:none;">
         <div class="quiz-container" id="quizContainer">
-          <div style="display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 0.82rem; color: var(--text-muted);">
+          <div
+            style="display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 0.82rem; color: var(--text-muted);">
             <span id="quizProgress">Savol: 1 / 8</span>
             <span id="quizScoreText">Ball: 0</span>
           </div>
           <div class="quiz-question-box" id="quizQuestion">Yuklanmoqda...</div>
           <div class="quiz-options" id="quizOptions"></div>
           <div id="quizFeedback" style="margin-top: 14px; font-weight: 500; font-size: 0.9rem; min-height: 22px;"></div>
-          <button class="btn btn-primary" id="nextQuizBtn" style="margin-top: 12px; display: none; width: 100%; justify-content: center;">
+          <button class="btn btn-primary" id="nextQuizBtn"
+            style="margin-top: 12px; display: none; width: 100%; justify-content: center;">
             <span>Keyingi Savol</span>
             <i data-lucide="arrow-right" class="icon-sm"></i>
           </button>
@@ -159,15 +167,18 @@
       <!-- TAB 5: RESISTOR COLOR CODE CALCULATOR -->
       <div id="tabContent-resistor-calc" style="display:none;">
         <div class="quiz-container">
-          <h3 style="font-size: 0.98rem; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">4-Halqali Rezistor Kalkulyatori</h3>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;">Ranglarni tanlang va qarshilik qiymatini hisoblang:</p>
+          <h3 style="font-size: 0.98rem; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">4-Halqali
+            Rezistor Kalkulyatori</h3>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;">Ranglarni tanlang va qarshilik
+            qiymatini hisoblang:</p>
 
           <!-- SVG Visual Resistor -->
           <div style="text-align: center; margin: 14px 0;">
             <svg width="240" height="60" viewBox="0 0 240 60">
               <line x1="10" y1="30" x2="50" y2="30" stroke="#71717a" stroke-width="4" />
               <line x1="190" y1="30" x2="230" y2="30" stroke="#71717a" stroke-width="4" />
-              <path d="M 50 15 Q 60 30 50 45 L 190 45 Q 180 30 190 15 Z" fill="#d4a373" stroke="#b08968" stroke-width="2" />
+              <path d="M 50 15 Q 60 30 50 45 L 190 45 Q 180 30 190 15 Z" fill="#d4a373" stroke="#b08968"
+                stroke-width="2" />
               <rect id="svgBand1" x="75" y="15" width="10" height="30" fill="#8b5a2b" />
               <rect id="svgBand2" x="105" y="18" width="10" height="24" fill="#000000" />
               <rect id="svgBand3" x="135" y="18" width="10" height="24" fill="#ff7f00" />
@@ -229,8 +240,12 @@
           </div>
 
           <div class="resistor-result-box">
-            <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Hisoblangan qarshilik</div>
-            <div id="calcResValue" style="font-size: 1.35rem; font-weight: 700; color: var(--primary); font-family: var(--font-mono); margin-top: 2px;">10 kΩ ±5%</div>
+            <div
+              style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">
+              Hisoblangan qarshilik</div>
+            <div id="calcResValue"
+              style="font-size: 1.35rem; font-weight: 700; color: var(--primary); font-family: var(--font-mono); margin-top: 2px;">
+              10 kΩ ±5%</div>
           </div>
         </div>
       </div>
@@ -241,22 +256,30 @@
         <div class="samples-chips">
           <button class="sample-chip" data-id="mouse"><i data-lucide="mouse" class="icon-xs"></i> Sichqoncha</button>
           <button class="sample-chip" data-id="monitor"><i data-lucide="monitor" class="icon-xs"></i> Monitor</button>
-          <button class="sample-chip" data-id="keyboard"><i data-lucide="keyboard" class="icon-xs"></i> Klaviatura</button>
+          <button class="sample-chip" data-id="keyboard"><i data-lucide="keyboard" class="icon-xs"></i>
+            Klaviatura</button>
           <button class="sample-chip" data-id="printer"><i data-lucide="printer" class="icon-xs"></i> Printer</button>
           <button class="sample-chip" data-id="laptop"><i data-lucide="laptop" class="icon-xs"></i> Noutbuk</button>
           <button class="sample-chip" data-id="speaker"><i data-lucide="speaker" class="icon-xs"></i> Kalonka</button>
-          <button class="sample-chip" data-id="headphones"><i data-lucide="headphones" class="icon-xs"></i> Quloqchin</button>
-          <button class="sample-chip" data-id="usb_flash"><i data-lucide="hard-drive" class="icon-xs"></i> Fleshka</button>
+          <button class="sample-chip" data-id="headphones"><i data-lucide="headphones" class="icon-xs"></i>
+            Quloqchin</button>
+          <button class="sample-chip" data-id="usb_flash"><i data-lucide="hard-drive" class="icon-xs"></i>
+            Fleshka</button>
           <button class="sample-chip" data-id="webcam"><i data-lucide="webcam" class="icon-xs"></i> Veb-kamera</button>
           <button class="sample-chip" data-id="microphone"><i data-lucide="mic" class="icon-xs"></i> Mikrofon</button>
-          <button class="sample-chip" data-id="arduino_uno"><i data-lucide="cpu" class="icon-xs"></i> Arduino Uno</button>
-          <button class="sample-chip" data-id="raspberry_pi"><i data-lucide="circuit-board" class="icon-xs"></i> Raspberry Pi</button>
-          <button class="sample-chip" data-id="motherboard"><i data-lucide="server" class="icon-xs"></i> Ona plata</button>
+          <button class="sample-chip" data-id="arduino_uno"><i data-lucide="cpu" class="icon-xs"></i> Arduino
+            Uno</button>
+          <button class="sample-chip" data-id="raspberry_pi"><i data-lucide="circuit-board" class="icon-xs"></i>
+            Raspberry Pi</button>
+          <button class="sample-chip" data-id="motherboard"><i data-lucide="server" class="icon-xs"></i> Ona
+            plata</button>
           <button class="sample-chip" data-id="cpu"><i data-lucide="cpu" class="icon-xs"></i> Protsessor</button>
           <button class="sample-chip" data-id="ram"><i data-lucide="memory-stick" class="icon-xs"></i> RAM</button>
           <button class="sample-chip" data-id="gpu"><i data-lucide="tv" class="icon-xs"></i> Videokarta</button>
-          <button class="sample-chip" data-id="multimeter"><i data-lucide="gauge" class="icon-xs"></i> Multimetr</button>
-          <button class="sample-chip" data-id="resistor"><i data-lucide="activity" class="icon-xs"></i> Rezistor</button>
+          <button class="sample-chip" data-id="multimeter"><i data-lucide="gauge" class="icon-xs"></i>
+            Multimetr</button>
+          <button class="sample-chip" data-id="resistor"><i data-lucide="activity" class="icon-xs"></i>
+            Rezistor</button>
         </div>
       </div>
     </section>
@@ -330,7 +353,8 @@
               <div class="audio-sublabel">Matnni ovoz chiqarib eshitish</div>
             </div>
           </div>
-          <canvas id="audioVisualizer" width="100" height="32" style="border-radius: 6px; background: rgba(0,0,0,0.4); display: none;"></canvas>
+          <canvas id="audioVisualizer" width="100" height="32"
+            style="border-radius: 6px; background: rgba(0,0,0,0.4); display: none;"></canvas>
           <button class="btn-speech" id="speakBtn">
             <span id="speakIcon"><i data-lucide="volume-2" class="icon-sm"></i></span>
             <span id="speakText">Tinglash</span>
@@ -390,7 +414,8 @@
             <i data-lucide="git-branch" class="icon-sm"></i>
             <span>Ulanish tartibi (Pinout)</span>
           </div>
-          <p class="info-text" id="resWiringText" style="white-space: pre-line; font-family: var(--font-mono); font-size: 0.85rem;">-</p>
+          <p class="info-text" id="resWiringText"
+            style="white-space: pre-line; font-family: var(--font-mono); font-size: 0.85rem;">-</p>
         </div>
 
         <!-- 7. NAMUNAVIY DASTUR KODI -->
@@ -418,7 +443,8 @@
         Google Gemini Vision AI Sozlamalari
       </h3>
       <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">
-        Istalgan qurilmani real vaqtda yuqori aniqlikda tanish uchun bepul Google Gemini API kalitini kiritishingiz mumkin:
+        Istalgan qurilmani real vaqtda yuqori aniqlikda tanish uchun bepul Google Gemini API kalitini kiritishingiz
+        mumkin:
       </p>
       <input type="password" id="geminiApiKeyInput" class="modal-input" placeholder="AIzaSy..." />
       <div style="font-size: 0.75rem; color: var(--primary); margin-bottom: 1rem;">
@@ -439,17 +465,18 @@
 
   <!-- SCRIPTS -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet" defer></script>
-  <script src="devices_data.js"></script>
-  <script src="model3d.js" defer></script>
-  <script src="app.js"></script>
+  <script src="devices_data.js?v=3"></script>
+  <script src="model3d.js?v=4"></script>
+  <script src="app.js?v=3"></script>
   <script>
     if (window.lucide) {
       lucide.createIcons();
     }
   </script>
 </body>
+
 </html>

@@ -20,7 +20,11 @@
   function init3DViewer() {
     if (isInitialized) return true;
     const container = document.getElementById('model3dContainer');
-    if (!container || typeof THREE === 'undefined') return false;
+    if (!container) return false;
+    if (typeof THREE === 'undefined') {
+      container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#a1a1aa;font-size:0.82rem;text-align:center;padding:16px;">3D dvijok (Three.js) yuklanmoqda... Internet aloqasini tekshiring.</div>';
+      return false;
+    }
 
     const width = container.clientWidth || 460;
     const height = container.clientHeight || 280;
@@ -189,7 +193,7 @@
   }
 
   // Helper material & mesh builders
-  function mat(color, metalness = 0.3, roughness = 0.45, emissive = 0x000000) {
+  function mat(color, metalness = 0.3, roughness = 0.4, emissive = 0x000000) {
     return new THREE.MeshStandardMaterial({
       color,
       metalness,
@@ -204,6 +208,106 @@
     mesh.position.set(x, y, z);
     group.add(mesh);
     return mesh;
+  }
+
+  // Smooth rounded & beveled box (no Minecraft sharp corners)
+  function addRoundedBox(group, w, h, d, r, x, y, z, material) {
+    const bevel = Math.min(r * 0.35, h * 0.28, 0.08);
+    const hw = Math.max(0.02, w / 2 - bevel);
+    const hd = Math.max(0.02, d / 2 - bevel);
+    const rad = Math.min(r, hw * 0.9, hd * 0.9);
+    const shape = new THREE.Shape();
+    shape.moveTo(-hw + rad, -hd);
+    shape.lineTo(hw - rad, -hd);
+    shape.quadraticCurveTo(hw, -hd, hw, -hd + rad);
+    shape.lineTo(hw, hd - rad);
+    shape.quadraticCurveTo(hw, hd, hw - rad, hd);
+    shape.lineTo(-hw + rad, hd);
+    shape.quadraticCurveTo(-hw, hd, -hw, hd - rad);
+    shape.lineTo(-hw, -hd + rad);
+    shape.quadraticCurveTo(-hw, -hd, -hw + rad, -hd);
+
+    const extrudeDepth = Math.max(0.01, h - bevel * 2);
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: extrudeDepth,
+      bevelEnabled: true,
+      bevelSegments: 4,
+      steps: 1,
+      bevelSize: bevel,
+      bevelThickness: bevel,
+      curveSegments: 12
+    });
+    geo.rotateX(Math.PI / 2);
+    geo.translate(0, extrudeDepth / 2, 0);
+    const mesh = new THREE.Mesh(geo, material);
+    mesh.position.set(x, y, z);
+    group.add(mesh);
+    return mesh;
+  }
+
+  function addCurvedCable(group, pts, radius, material) {
+    const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+    const geo = new THREE.TubeGeometry(curve, 24, radius, 10, false);
+    const mesh = new THREE.Mesh(geo, material);
+    group.add(mesh);
+    return mesh;
+  }
+
+  function createCodeScreenTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 288;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#09090b';
+    ctx.fillRect(0, 0, 512, 288);
+    // Top bar
+    ctx.fillStyle = '#18181b';
+    ctx.fillRect(0, 0, 512, 26);
+    ['#ef4444', '#f59e0b', '#10b981'].forEach((col, i) => {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(16 + i * 16, 13, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    // Sidebar
+    ctx.fillStyle = '#111114';
+    ctx.fillRect(0, 26, 95, 262);
+    ctx.fillStyle = '#27272a';
+    for (let i = 0; i < 6; i++) {
+      ctx.fillRect(14, 44 + i * 24, 58 - (i % 2) * 14, 8);
+    }
+    // Code lines
+    const lines = [
+      { w: 180, c: '#38bdf8', indent: 0 },
+      { w: 240, c: '#a855f7', indent: 1 },
+      { w: 210, c: '#10b981', indent: 2 },
+      { w: 270, c: '#e4e4e7', indent: 2 },
+      { w: 160, c: '#f59e0b', indent: 1 },
+      { w: 230, c: '#38bdf8', indent: 2 },
+      { w: 190, c: '#10b981', indent: 2 },
+      { w: 130, c: '#71717a', indent: 0 }
+    ];
+    lines.forEach((ln, idx) => {
+      ctx.fillStyle = ln.c;
+      ctx.fillRect(118 + ln.indent * 22, 46 + idx * 24, ln.w, 9);
+    });
+    // Terminal bar at bottom
+    ctx.fillStyle = '#111114';
+    ctx.fillRect(95, 240, 417, 48);
+    ctx.fillStyle = '#10b981';
+    ctx.fillRect(115, 258, 140, 8);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return new THREE.MeshStandardMaterial({
+      map: tex,
+      roughness: 0.2,
+      metalness: 0.1,
+      emissive: 0x111827,
+      emissiveMap: tex,
+      emissiveIntensity: 0.75,
+      wireframe: isWireframe
+    });
   }
 
   function addCyl(group, rt, rb, h, x, y, z, material, seg = 20) {
@@ -542,119 +646,158 @@
       }
 
       case 'mouse': {
-        // Ergonomic Computer Mouse + Internal Sensor PCB
-        addBox(g, 1.5, 0.32, 2.5, 0, -0.08, 0, mat(0x18181b, 0.3, 0.45)); // Bottom chassis
-        addBox(g, 1.1, 0.08, 1.8, 0, 0.02, 0, mat(0x15803d, 0.3, 0.5)); // Internal Green PCB
-        addBox(g, 0.35, 0.12, 0.35, 0, 0.08, 0, mDarkChip); // Optical sensor chip
-        addBox(g, 1.38, 0.24, 2.2, 0, 0.28, 0.05, mat(0x27272a, 0.35, 0.35)); // Top shell
-        addBox(g, 0.65, 0.08, 0.95, -0.36, 0.44, -0.6, mat(0x09090b, 0.2, 0.5)); // Left click
-        addBox(g, 0.65, 0.08, 0.95, 0.36, 0.44, -0.6, mat(0x09090b, 0.2, 0.5)); // Right click
-        addBox(g, 0.08, 0.12, 0.32, -0.76, 0.1, -0.2, mat(0x38bdf8, 0.4, 0.3)); // Side thumb btn 1
-        addBox(g, 0.08, 0.12, 0.32, -0.76, 0.1, 0.22, mat(0x38bdf8, 0.4, 0.3)); // Side thumb btn 2
-        const wheel = addCyl(g, 0.14, 0.14, 0.14, 0, 0.46, -0.65, mat(0x38bdf8, 0.5, 0.3, 0x0284c7));
-        wheel.rotation.z = Math.PI / 2;
-        addBox(g, 1.52, 0.05, 2.52, 0, -0.22, 0, mat(0x38bdf8, 0.5, 0.2, 0x0ea5e9)); // Underglow
+        // Sculpted Ergonomic Mouse (Smooth curves, no Minecraft blocks)
+        const bodyGeo = new THREE.SphereGeometry(0.95, 36, 24);
+        bodyGeo.scale(0.82, 0.46, 1.38);
+        const body = new THREE.Mesh(bodyGeo, mat(0x27272a, 0.25, 0.32));
+        body.position.set(0, 0.05, 0.05);
+        g.add(body);
+
+        // Smooth rounded rubberized base
+        addRoundedBox(g, 1.48, 0.16, 2.48, 0.68, 0, -0.14, 0.04, mat(0x18181b, 0.2, 0.6));
+
+        // Subtle glowing base ring
+        addRoundedBox(g, 1.52, 0.05, 2.52, 0.7, 0, -0.22, 0.04, mat(0x38bdf8, 0.4, 0.2, 0x0284c7));
+
+        // Recessed center groove for scroll wheel
+        const wheelGeo = new THREE.TorusGeometry(0.14, 0.06, 14, 24);
+        const wheel = new THREE.Mesh(wheelGeo, mat(0x38bdf8, 0.6, 0.25, 0x0284c7));
+        wheel.rotation.y = Math.PI / 2;
+        wheel.position.set(0, 0.44, -0.62);
+        g.add(wheel);
+
+        // Sculpted side thumb buttons (pill-shaped)
+        addRoundedBox(g, 0.1, 0.1, 0.34, 0.04, -0.74, 0.06, -0.18, mat(0x38bdf8, 0.5, 0.3));
+        addRoundedBox(g, 0.1, 0.1, 0.34, 0.04, -0.74, 0.06, 0.24, mat(0x38bdf8, 0.5, 0.3));
+
+        // Curved braided USB cable
+        addCurvedCable(g, [[0, -0.1, -1.2], [0, -0.12, -1.85], [0.25, -0.16, -2.35], [0.6, -0.18, -2.6]], 0.04, mBlackPlastic);
         break;
       }
 
       case 'monitor': {
-        // Wide Developer Monitor with Code Editor UI
-        addBox(g, 3.85, 2.25, 0.14, 0, 0.45, -0.02, mat(0x09090b, 0.4, 0.4)); // Rear chassis
-        addBox(g, 3.6, 2.0, 0.06, 0, 0.48, 0.06, mat(0x0f172a, 0.2, 0.2)); // Dark IDE screen
-        // Simulated syntax-highlighted code bars
-        const codeColors = [0x38bdf8, 0x10b981, 0xf59e0b, 0xa855f7, 0x38bdf8];
-        for (let i = 0; i < 6; i++) {
-          const w = 0.8 + ((i * 37) % 14) * 0.12;
-          addBox(g, w, 0.08, 0.02, -1.4 + w / 2, 1.15 - i * 0.24, 0.1, mat(codeColors[i % codeColors.length], 0.2, 0.3, codeColors[i % codeColors.length]));
-        }
-        addBox(g, 0.32, 0.9, 0.22, 0, -0.8, -0.15, mSilver); // Neck
-        addBox(g, 1.7, 0.1, 1.1, 0, -1.22, 0.05, mDarkChip); // Stand base
+        // Ultra-thin Beveled Monitor with Real IDE Screen Texture
+        addRoundedBox(g, 3.88, 2.24, 0.12, 0.12, 0, 0.48, -0.02, mat(0x18181b, 0.45, 0.35));
+        const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.62, 1.98), createCodeScreenTexture());
+        screenMesh.position.set(0, 0.48, 0.05);
+        g.add(screenMesh);
+
+        // Sleek brushed aluminum stand neck & rounded base
+        addRoundedBox(g, 0.26, 0.98, 0.14, 0.06, 0, -0.76, -0.14, mSilver);
+        addRoundedBox(g, 1.65, 0.08, 1.05, 0.2, 0, -1.24, 0.05, mSilver);
         break;
       }
 
       case 'keyboard': {
-        // Mechanical Keyboard with Accent Keys
-        addBox(g, 4.1, 0.24, 1.55, 0, -0.1, 0, mat(0x18181b, 0.5, 0.4));
-        addBox(g, 3.9, 0.08, 1.35, 0, 0.04, 0, mat(0x38bdf8, 0.3, 0.3, 0x0284c7)); // Plate
+        // Sculpted Aluminum Mechanical Keyboard
+        addRoundedBox(g, 4.15, 0.22, 1.58, 0.14, 0, -0.1, 0, mat(0x18181b, 0.6, 0.35));
+        addRoundedBox(g, 3.92, 0.06, 1.36, 0.08, 0, 0.02, 0, mat(0x38bdf8, 0.3, 0.3, 0x0284c7));
+        // Tapered trapezoidal keycaps
         for (let r = 0; r < 4; r++) {
           for (let c = 0; c < 11; c++) {
-            const w = (r === 3 && c === 5) ? 0.85 : 0.28;
+            if (r === 3 && (c === 4 || c === 6)) continue;
+            const isSpace = (r === 3 && c === 5);
             const isAccent = (r === 0 && c === 0) || (r === 2 && c === 10);
-            const keyMat = isAccent ? mat(0x0284c7, 0.3, 0.4) : mat(0x09090b, 0.2, 0.5);
-            addBox(g, w, 0.16, 0.24, -1.65 + c * 0.33, 0.14, -0.46 + r * 0.31, keyMat);
+            const kMat = isAccent ? mat(0x0284c7, 0.3, 0.4) : mat(0x09090b, 0.2, 0.45);
+            if (isSpace) {
+              addRoundedBox(g, 0.92, 0.14, 0.24, 0.05, -1.65 + c * 0.33, 0.12, -0.46 + r * 0.31, kMat);
+            } else {
+              const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.14, 4), kMat);
+              cap.rotation.y = Math.PI / 4;
+              cap.position.set(-1.65 + c * 0.33, 0.12, -0.46 + r * 0.31);
+              g.add(cap);
+            }
           }
         }
+        addCurvedCable(g, [[-1.4, -0.1, -0.78], [-1.4, -0.12, -1.2], [-1.0, -0.15, -1.5]], 0.04, mBlackPlastic);
         break;
       }
 
       case 'printer': {
-        addBox(g, 2.8, 1.1, 2.0, 0, -0.2, 0, mat(0xe2e8f0, 0.2, 0.5)); // Main body
-        addBox(g, 2.6, 0.12, 1.8, 0, 0.4, 0, mat(0x1e293b, 0.2, 0.5)); // Scanner lid
-        addBox(g, 1.5, 0.04, 0.9, 0, -0.45, 1.2, mat(0xffffff, 0.1, 0.8)); // Output paper
-        const topPaper = addBox(g, 1.5, 0.7, 0.06, 0, 0.6, -0.75, mat(0xffffff, 0.1, 0.8));
+        addRoundedBox(g, 2.8, 1.05, 2.0, 0.2, 0, -0.2, 0, mat(0xe4e4e7, 0.15, 0.45));
+        addRoundedBox(g, 2.65, 0.12, 1.85, 0.15, 0, 0.38, 0, mat(0x27272a, 0.25, 0.4));
+        addRoundedBox(g, 1.45, 0.03, 0.9, 0.02, 0, -0.45, 1.15, mat(0xffffff, 0.05, 0.8));
+        const topPaper = addRoundedBox(g, 1.45, 0.65, 0.04, 0.02, 0, 0.58, -0.75, mat(0xffffff, 0.05, 0.8));
         topPaper.rotation.x = -0.25;
-        addBox(g, 0.65, 0.22, 0.08, 0.8, 0.15, 1.02, mat(0x38bdf8, 0.3, 0.3, 0x0284c7)); // Status LCD
+        addRoundedBox(g, 0.68, 0.22, 0.08, 0.05, 0.78, 0.15, 1.0, mat(0x38bdf8, 0.3, 0.3, 0x0284c7));
         break;
       }
 
       case 'webcam': {
-        addBox(g, 1.9, 0.65, 0.75, 0, 0.35, 0, mat(0x0f172a, 0.3, 0.45));
-        const lensOuter = addCyl(g, 0.26, 0.26, 0.25, 0, 0.35, 0.4, mSilver);
+        addRoundedBox(g, 1.9, 0.62, 0.72, 0.28, 0, 0.35, 0, mat(0x18181b, 0.35, 0.35));
+        const lensOuter = addCyl(g, 0.26, 0.28, 0.22, 0, 0.35, 0.38, mSilver, 32);
         lensOuter.rotation.x = Math.PI / 2;
-        const lensGlass = addCyl(g, 0.16, 0.16, 0.28, 0, 0.35, 0.42, mat(0x0284c7, 0.9, 0.1, 0x0ea5e9));
-        lensGlass.rotation.x = Math.PI / 2;
-        addBox(g, 0.7, 0.14, 0.9, 0, -0.15, -0.1, mBlackPlastic); // Clip
-        addBox(g, 0.7, 0.45, 0.14, 0, -0.35, -0.5, mBlackPlastic);
+        const lensGlass = new THREE.Mesh(new THREE.SphereGeometry(0.18, 24, 16), mat(0x0284c7, 0.9, 0.1, 0x0ea5e9));
+        lensGlass.scale.set(1, 1, 0.4);
+        lensGlass.position.set(0, 0.35, 0.47);
+        g.add(lensGlass);
+        addRoundedBox(g, 0.7, 0.12, 0.85, 0.06, 0, -0.15, -0.1, mBlackPlastic);
+        addRoundedBox(g, 0.7, 0.42, 0.12, 0.06, 0, -0.35, -0.48, mBlackPlastic);
         break;
       }
 
       case 'speaker': {
         [-0.95, 0.95].forEach((x) => {
-          addBox(g, 1.15, 2.1, 1.1, x, 0, 0, mat(0x1e293b, 0.3, 0.5));
-          const woofer = addCyl(g, 0.4, 0.3, 0.12, x, -0.25, 0.56, mDarkChip);
+          addRoundedBox(g, 1.15, 2.1, 1.1, 0.18, x, 0, 0, mat(0x18181b, 0.3, 0.45));
+          const woofer = addCyl(g, 0.4, 0.26, 0.14, x, -0.25, 0.54, mDarkChip, 32);
           woofer.rotation.x = Math.PI / 2;
-          const ring = addCyl(g, 0.43, 0.43, 0.06, x, -0.25, 0.55, mat(0x38bdf8, 0.5, 0.3));
-          ring.rotation.x = Math.PI / 2;
-          const tweeter = addCyl(g, 0.2, 0.15, 0.1, x, 0.55, 0.56, mSilver);
-          tweeter.rotation.x = Math.PI / 2;
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.04, 12, 32), mat(0x38bdf8, 0.5, 0.3));
+          ring.position.set(x, -0.25, 0.56);
+          g.add(ring);
+          const tweeter = new THREE.Mesh(new THREE.SphereGeometry(0.18, 24, 16), mSilver);
+          tweeter.scale.set(1, 1, 0.4);
+          tweeter.position.set(x, 0.55, 0.55);
+          g.add(tweeter);
         });
         break;
       }
 
       case 'headphones': {
         const band = new THREE.Mesh(
-          new THREE.TorusGeometry(1.05, 0.12, 12, 32, Math.PI),
-          mat(0x1e293b, 0.3, 0.5)
+          new THREE.TorusGeometry(1.05, 0.11, 16, 40, Math.PI),
+          mat(0x18181b, 0.3, 0.45)
         );
         band.position.y = 0.25;
         g.add(band);
         [-1.08, 1.08].forEach((x) => {
-          const cup = addCyl(g, 0.55, 0.55, 0.38, x, -0.2, 0, mat(0x0f172a, 0.4, 0.4));
-          cup.rotation.z = Math.PI / 2;
-          const accent = addCyl(g, 0.35, 0.35, 0.42, x, -0.2, 0, mat(0x38bdf8, 0.5, 0.2, 0x0284c7));
-          accent.rotation.z = Math.PI / 2;
+          const cup = new THREE.Mesh(new THREE.SphereGeometry(0.55, 28, 20), mat(0x18181b, 0.4, 0.35));
+          cup.scale.set(0.48, 1, 1);
+          cup.position.set(x, -0.2, 0);
+          g.add(cup);
+          const cushion = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.12, 14, 28), mat(0x27272a, 0.1, 0.8));
+          cushion.rotation.y = Math.PI / 2;
+          cushion.position.set(x > 0 ? x - 0.15 : x + 0.15, -0.2, 0);
+          g.add(cushion);
+          const accent = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.03, 12, 28), mat(0x38bdf8, 0.5, 0.2, 0x0284c7));
+          accent.rotation.y = Math.PI / 2;
+          accent.position.set(x > 0 ? x + 0.24 : x - 0.24, -0.2, 0);
+          g.add(accent);
         });
         break;
       }
 
       case 'usb_flash': {
-        addBox(g, 2.2, 0.35, 0.85, -0.3, 0, 0, mat(0x1e293b, 0.4, 0.4)); // Body
-        addBox(g, 0.8, 0.24, 0.62, 1.2, 0, 0, mSilver); // USB Metal Plug
-        addBox(g, 0.2, 0.38, 0.2, -1.25, 0, 0, mat(0x38bdf8, 0.5, 0.2, 0x0ea5e9)); // Activity LED
+        addRoundedBox(g, 2.2, 0.34, 0.85, 0.24, -0.3, 0, 0, mat(0x27272a, 0.5, 0.35));
+        addRoundedBox(g, 0.8, 0.22, 0.6, 0.04, 1.18, 0, 0, mSilver);
+        const ringLoop = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.05, 12, 24), mSilver);
+        ringLoop.rotation.x = Math.PI / 2;
+        ringLoop.position.set(-1.45, 0, 0);
+        g.add(ringLoop);
         break;
       }
 
       case 'laptop': {
-        // Base with keyboard & touchpad
-        addBox(g, 3.2, 0.14, 2.2, 0, -0.5, 0.3, mSilver);
-        addBox(g, 2.7, 0.04, 1.0, 0, -0.42, -0.1, mDarkChip); // Keyboard area
-        addBox(g, 0.9, 0.03, 0.55, 0, -0.42, 0.85, mat(0x64748b, 0.5, 0.3)); // Touchpad
-        // Screen lid tilted back
+        // Sleek Aluminum Unibody Laptop + Code Screen
+        addRoundedBox(g, 3.25, 0.12, 2.2, 0.14, 0, -0.5, 0.3, mSilver);
+        addRoundedBox(g, 2.7, 0.03, 1.0, 0.05, 0, -0.43, -0.1, mDarkChip);
+        addRoundedBox(g, 0.95, 0.02, 0.58, 0.06, 0, -0.43, 0.84, mat(0x52525b, 0.5, 0.25));
         const lidGroup = new THREE.Group();
         lidGroup.position.set(0, -0.43, -0.78);
         lidGroup.rotation.x = -0.22;
-        addBox(lidGroup, 3.2, 2.0, 0.08, 0, 1.0, 0, mSilver);
-        addBox(lidGroup, 2.95, 1.78, 0.04, 0, 1.0, 0.04, mat(0x0284c7, 0.2, 0.15, 0x0369a1));
+        addRoundedBox(lidGroup, 3.25, 2.0, 0.07, 0.12, 0, 1.0, 0, mSilver);
+        const lapScreen = new THREE.Mesh(new THREE.PlaneGeometry(2.96, 1.76), createCodeScreenTexture());
+        lapScreen.position.set(0, 1.0, 0.045);
+        lidGroup.add(lapScreen);
         g.add(lidGroup);
         break;
       }

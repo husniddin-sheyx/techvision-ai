@@ -704,11 +704,22 @@ function renderCatalog(filterText = '') {
            d.category.toLowerCase().includes(q);
   });
 
+  const iconMap = {
+    mouse: 'mouse', monitor: 'monitor', keyboard: 'keyboard', printer: 'printer',
+    laptop: 'laptop', speaker: 'speaker', headphones: 'headphones', usb_flash: 'hard-drive',
+    webcam: 'webcam', microphone: 'mic', arduino_uno: 'cpu', raspberry_pi: 'circuit-board',
+    motherboard: 'server', cpu: 'cpu', ram: 'memory-stick', gpu: 'tv',
+    multimeter: 'gauge', resistor: 'activity', capacitor: 'battery-charging',
+    transistor: 'sliders', esp32: 'wifi', ultrasonic_sensor: 'radar',
+    router: 'router', ssd: 'hard-drive', power_supply: 'zap', oled_display: 'monitor'
+  };
+
   filtered.forEach(d => {
     const item = document.createElement('div');
     item.className = 'catalog-item';
+    const lucideIcon = iconMap[d.id] || 'cpu';
     item.innerHTML = `
-      <div class="catalog-icon">${d.icon}</div>
+      <div class="catalog-icon"><i data-lucide="${lucideIcon}" class="icon-lg"></i></div>
       <div class="catalog-name">${d.name}</div>
       <div class="catalog-category">${d.category}</div>
     `;
@@ -719,6 +730,7 @@ function renderCatalog(filterText = '') {
     });
     catalogList.appendChild(item);
   });
+  if (window.lucide) lucide.createIcons();
 }
 
 catalogSearchInput.addEventListener('input', (e) => {
@@ -799,7 +811,8 @@ function checkAnswer(chosenIdx, btnEl) {
     allBtns[current.answer].classList.add('correct');
   }
 
-  document.getElementById('quizScoreBadge').textContent = `Natija: ${quizScore} / ${QUIZ_QUESTIONS.length}`;
+  const scoreEl = document.getElementById('quizScoreText');
+  if (scoreEl) scoreEl.textContent = `Ball: ${quizScore} / ${QUIZ_QUESTIONS.length}`;
 }
 
 document.getElementById('nextQuizBtn').addEventListener('click', () => {
@@ -896,9 +909,11 @@ function updateResistorCalc() {
   if (el) el.addEventListener('change', updateResistorCalc);
 });
 
-// Initialize default view with first device
+// Initialize default view with external computer mouse
 window.addEventListener('DOMContentLoaded', () => {
-  displayDeviceDetails(DEVICES_DATABASE[0]);
+  const defaultDev = DEVICES_DATABASE.find(d => d.id === 'mouse') || DEVICES_DATABASE[0];
+  displayDeviceDetails(defaultDev);
   updateResistorCalc();
+  if (window.lucide) lucide.createIcons();
 });
 

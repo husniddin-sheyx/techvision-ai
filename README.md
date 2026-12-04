@@ -14,8 +14,8 @@
 ## 🌟 Loyihadagi Multimediya Unsurlari (Multimedia Elements)
 Ushbu loyiha "Multimediya texnologiyalari" fanining 5 ta asosiy komponentini to'liq qamrab olgan:
 - **Matn (Text):** Qurilma nomi, ishlash prinsiplari, texnik ko'rsatkichlar jadvali.
-- **Grafika (Graphics & Visual UI):** Cyberpunk / Glassmorphism futuristik interfeys, 3D reticle nishoni, animatsiyalar.
-- **Video / Kamera (Live Stream):** Foydalanuvchi veb-kamerasidan real vaqtda video oqimini qabul qilish va kadrni ushlash.
+- **Grafika va 3D Modellar (Graphics & 3D):** Minimalistik interfeys (Lucide SVG ikonkalar), **Three.js + GLTFLoader** asosida 360° aylanadigan, qismlarga ajraladigan (`Ajratish`) va karkas (`Karkas`) rejimli interaktiv 3D maketlar.
+- **Video / Kamera (Live Stream & Auto-AI):** Veb-kameradan real vaqtda video oqimini qabul qilish va **Jonli AI Kuzatuv** orqali qurilmalarni avtomatik tanish.
 - **Audio (Sound & Speech Synthesis):**
   - Sun'iy intellekt diktori (Speech Synthesis) orqali qurilma haqidagi ma'lumotni ovoz bilan o'qib berish.
   - Web Audio API orqali sintez qilingan dinamik ovoz effektlari (skaner signali, muvaffaqiyat akkordi, tugma tovushlari).
@@ -44,6 +44,7 @@ Ushbu loyiha "Multimediya texnologiyalari" fanining 5 ta asosiy komponentini to'
 
 ## 🧠 Qamrab Olingan Asosiy Qurilmalar Bazasi
 Dastur quyidagi texnik va elektron komponentlarni chuqur tahlil qila oladi:
+- **Tashqi kompyuter qurilmalari:** Kompyuter sichqonchasi, Monitor, Klaviatura, Printer, Noutbuk, Akustik kalonka, Quloqchin, USB Fleshka, Veb-kamera, Mikrofon.
 - **Kompyuter apparaturasi:** Ona plata (Motherboard), Markaziy protsessor (CPU), Operativ xotira (RAM), Videokarta (GPU), SSD/HDD disklar, Quvvat bloki (PSU).
 - **Mikrokontroller va robototexnika:** Arduino Uno, Raspberry Pi 4, ESP32 Wi-Fi & Bluetooth, L298N dvigatel drayveri.
 - **O'lchov va laboratoriya asboblari:** Raqamli multimetr (Tester), Raqamli ossillograf, Kavsharlagich (Payalnik).

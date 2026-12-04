@@ -3,7 +3,7 @@
 ## 1. LOYIHA HAQIDA UMUMIY MA'LUMOT
 - **Mavzu:** Texnik va elektron qurilmalarni kompyuter ko'rishi (Computer Vision) va sun'iy intellekt orqali tanish, ularning vazifasi, tuzilishi va xarakteristikalarini multimediali tahlil qilish tizimi.
 - **Loyiha nomi:** TechVision AI
-- **Foydalanilgan texnologiyalar:** HTML5, CSS3 (Modern Glassmorphism / Cyber-HUD), JavaScript (ES6+), Web Audio API, Web Speech API (Text-to-Speech), MediaDevices API (Jonli video oqimi), Canvas API, Google Gemini Vision AI API, Python, OpenCV.
+- **Foydalanilgan texnologiyalar:** HTML5, CSS3 (Minimalistik dizayn, Lucide SVG Icons), JavaScript (ES6+), Three.js & GLTFLoader (Interaktiv 3D Maketlar), Web Audio API, Web Speech API (Text-to-Speech), MediaDevices API (Jonli video oqimi), TensorFlow.js MobileNet, Google Gemini Vision AI API, Python (Flask, TensorFlow/Keras, OpenCV).
 
 ---
 
@@ -26,8 +26,8 @@ Foydalanuvchi kameraga biror texnik qurilmani (masalan, Arduino, ona plata, mult
 | Komponent | Loyihadagi ijrosi |
 |---|---|
 | **Matn (Text)** | Qurilmalarning ilmiy va amaliy tavsifi, texnik ko'rsatkichlar jadvali, ishlash prinsiplari. |
-| **Grafika va Animatsiya** | Neomorfik va shaffof dizayn, skanerlash lazer animatsiyasi, nishonga olish to'ri (reticle), interaktiv SVG rezistor rang modeli va tovush chastotalari ekvalayzeri (Audio Visualizer). |
-| **Video va Kamera** | `navigator.mediaDevices.getUserMedia` orqali real vaqtda videoni kadrlar bo'yicha tahlil qilish va MobileNet / Gemini Vision neyron tarmoqlariga uzatish. |
+| **Grafika va 3D Modellar** | Minimalistik interfeys (Lucide ikonkalar), skanerlash lazer animatsiyasi, Three.js asosidagi 360° interaktiv 3D maketlar (`Ajratish` / Exploded View, `Karkas` / Wireframe, `.glb` yuklash), interaktiv SVG rezistor va Audio Visualizer. |
+| **Video va Kamera** | `navigator.mediaDevices.getUserMedia` orqali real vaqtda video oqimi, **Jonli AI Kuzatuv** (avtomatik kadr tahlili) va MobileNet / Gemini Vision / Python AI neyron tarmoqlariga uzatish. |
 | **Audio (Ovoz)** | Web Speech API orqali o'zbek tilidagi nutq sintezi (TTS) + Web Audio API orqali dinamik sintezlangan tovush signallari va jonli visualizer ekvalayzeri. |
 | **Interaktivlik** | Qidiruv tizimi, dinamik filtrlar, Drag-and-Drop, kamera almashish, bilimni sinovchi viktorina (Quiz), 4-halqali rezistor kalkulyatori, kod nusxalash va PDF chop etish. |
 
