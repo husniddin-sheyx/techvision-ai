@@ -4,11 +4,13 @@
  */
 
 (function () {
-  let scene, camera, renderer, currentGroup;
+  let scene, camera, renderer, currentGroup, gridHelper;
   let animFrameId = null;
   let isAutoRotating = true;
   let isWireframe = false;
   let isExploded = false;
+  let isARMode = false;
+  let arStream = null;
   let isDragging = false;
   let prevMouse = { x: 0, y: 0 };
   let targetRotX = 0.35;
@@ -61,11 +63,11 @@
     scene.add(fillLight);
 
     // Subtle cyber grid floor
-    const grid = new THREE.GridHelper(10, 16, 0x38bdf8, 0x1e293b);
-    grid.position.y = -1.35;
-    grid.material.opacity = 0.35;
-    grid.material.transparent = true;
-    scene.add(grid);
+    gridHelper = new THREE.GridHelper(10, 16, 0x38bdf8, 0x1e293b);
+    gridHelper.position.y = -1.35;
+    gridHelper.material.opacity = 0.35;
+    gridHelper.material.transparent = true;
+    scene.add(gridHelper);
 
     // Mouse & Touch Orbit Controls
     const dom = renderer.domElement;
@@ -115,6 +117,8 @@
     const zoomInBtn = document.getElementById('btn3dZoomIn');
     const zoomOutBtn = document.getElementById('btn3dZoomOut');
     const resetBtn = document.getElementById('btn3dReset');
+    const arBtn = document.getElementById('btn3dAR');
+    const arVideo = document.getElementById('arVideoBackground');
     const fullBtn = document.getElementById('btn3dFullscreen');
     const card3d = document.querySelector('.model3d-card');
 
@@ -138,6 +142,39 @@
     if (zoomOutBtn) {
       zoomOutBtn.addEventListener('click', () => {
         targetZoom = Math.min(11, targetZoom + 0.8);
+      });
+    }
+
+    if (arBtn && arVideo) {
+      arBtn.addEventListener('click', async () => {
+        if (isARMode) {
+          isARMode = false;
+          arBtn.classList.remove('active');
+          arVideo.style.display = 'none';
+          if (arStream) {
+            arStream.getTracks().forEach(t => t.stop());
+            arStream = null;
+          }
+          if (gridHelper) gridHelper.visible = true;
+          return;
+        }
+        try {
+          const mainCam = document.getElementById('cameraVideo');
+          if (mainCam && mainCam.srcObject) {
+            arVideo.srcObject = mainCam.srcObject;
+          } else {
+            arStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: 'environment' }
+            });
+            arVideo.srcObject = arStream;
+          }
+          arVideo.style.display = 'block';
+          isARMode = true;
+          arBtn.classList.add('active');
+          if (gridHelper) gridHelper.visible = false;
+        } catch (err) {
+          alert("AR rejimi uchun kamera ruxsati kerak!");
+        }
       });
     }
 

@@ -503,13 +503,33 @@ body {
   border-color: rgba(56, 189, 248, 0.35);
   color: var(--primary);
 }
-.model3d-viewport {
+.model3d-viewport-wrap {
+  position: relative;
   width: 100%;
   height: 270px;
   border-radius: var(--radius-sm);
-  background: radial-gradient(circle at center, rgba(56, 189, 248, 0.08) 0%, #09090b 100%);
-  border: 1px solid var(--border-subtle);
   overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: radial-gradient(circle at center, rgba(56, 189, 248, 0.08) 0%, #09090b 100%);
+}
+#arVideoBackground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+  z-index: 1;
+}
+.model3d-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+.model3d-card.is-fullscreen .model3d-viewport-wrap {
+  flex: 1;
+  height: auto;
 }
 .model3d-hint {
   text-align: center;

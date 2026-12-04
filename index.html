@@ -250,12 +250,18 @@
               <button class="btn-3d" id="btn3dReset" title="Boshlang'ich holat">
                 <i data-lucide="crosshair" class="icon-xs"></i>
               </button>
+              <button class="btn-3d" id="btn3dAR" title="Kamera ustida AR ko'rinishi">
+                <i data-lucide="camera" class="icon-xs"></i> AR
+              </button>
               <button class="btn-3d" id="btn3dFullscreen" title="To'liq ekran">
                 <i data-lucide="maximize-2" class="icon-xs"></i>
               </button>
             </div>
           </div>
-          <div id="model3dContainer" class="model3d-viewport"></div>
+          <div class="model3d-viewport-wrap">
+            <video id="arVideoBackground" autoplay playsinline muted></video>
+            <div id="model3dContainer" class="model3d-viewport"></div>
+          </div>
           <div class="model3d-hint">Sichqoncha bilan 360° aylantiring • G'ildirak bilan yaqinlashtiring</div>
         </div>
 
@@ -384,9 +390,9 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet" defer></script>
-  <script src="devices_data.js?v=9"></script>
-  <script src="model3d.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script src="devices_data.js?v=10"></script>
+  <script src="model3d.js?v=10"></script>
+  <script src="app.js?v=10"></script>
   <script>
     if (window.lucide) {
       lucide.createIcons();
