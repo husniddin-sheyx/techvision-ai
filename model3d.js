@@ -40,21 +40,21 @@
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    // Lighting (Cyber-HUD style)
-    const ambient = new THREE.AmbientLight(0xffffff, 0.75);
-    scene.add(ambient);
+    // Studio Lighting (Hemisphere + Key + Rim lights for crisp 3D depth)
+    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x18181b, 0.9);
+    scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 0.9);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
     keyLight.position.set(5, 8, 6);
     scene.add(keyLight);
 
-    const cyanLight = new THREE.PointLight(0x38bdf8, 1.1, 20);
-    cyanLight.position.set(-4, 3, 4);
-    scene.add(cyanLight);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
+    rimLight.position.set(-5, 4, -5);
+    scene.add(rimLight);
 
-    const purpleLight = new THREE.PointLight(0x818cf8, 0.7, 20);
-    purpleLight.position.set(4, -2, -4);
-    scene.add(purpleLight);
+    const fillLight = new THREE.PointLight(0xffffff, 0.5, 25);
+    fillLight.position.set(0, -3, 5);
+    scene.add(fillLight);
 
     // Subtle cyber grid floor
     const grid = new THREE.GridHelper(10, 16, 0x38bdf8, 0x1e293b);

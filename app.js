@@ -269,13 +269,14 @@ function handleImageFile(file) {
     // Show image on camera tab as well
     document.querySelector('[data-tab="camera"]').click();
     stopCamera();
+    imagePreview.onload = () => {
+      analyzeImage(dataUrl);
+    };
     imagePreview.src = dataUrl;
     imagePreview.style.display = 'block';
     cameraPlaceholder.style.display = 'none';
     scanLaser.style.display = 'block';
     reticle.style.display = 'block';
-
-    analyzeImage(dataUrl);
   };
   reader.readAsDataURL(file);
 }
@@ -285,8 +286,8 @@ let mobilenetModel = null;
 async function initMobileNet() {
   if (window.mobilenet) {
     try {
-      mobilenetModel = await window.mobilenet.load();
-      console.log("MobileNet neyron tarmog'i muvaffaqiyatli yuklandi!");
+      mobilenetModel = await window.mobilenet.load({ version: 2, alpha: 1.0 });
+      console.log("MobileNet v2 neyron tarmog'i yuklandi!");
     } catch (e) {
       console.warn("MobileNet yuklashda xatolik:", e);
     }
@@ -376,11 +377,16 @@ async function analyzeImage(dataUrl, silentLive = false) {
   }
 
   // 2. Agar MobileNet brauzerda yuklangan bo'lsa (Lokal neyron tarmoq):
+  if (!mobilenetModel && window.mobilenet && !silentLive) {
+    showToast("AI modeli yuklanmoqda, biroz kuting...");
+    await initMobileNet();
+  }
   if (mobilenetModel) {
     try {
       let imgElement = (!silentLive && imagePreview.style.display !== 'none') ? imagePreview : canvas;
-      const predictions = await mobilenetModel.classify(imgElement);
+      const predictions = await mobilenetModel.classify(imgElement, 5);
       if (predictions && predictions.length > 0) {
+        console.log("MobileNet top-5:", predictions);
         for (const pred of predictions) {
           const match = mapImageNetToDevice(pred.className);
           if (match) {
@@ -401,20 +407,13 @@ async function analyzeImage(dataUrl, silentLive = false) {
 
   if (silentLive) return;
 
-  // 3. Oflayn / O'rnatilgan bilimlar bazasidan moslash:
-  setTimeout(() => {
-    const randomIdx = Math.floor(Math.random() * DEVICES_DATABASE.length);
-    const detected = DEVICES_DATABASE[randomIdx];
-    playSound('success');
-    displayDeviceDetails(detected, 'Namuna Rejimi');
-    showToast(`Aniqlandi: ${detected.name}`);
-  }, 800);
+  showToast("Qurilma aniq tanilmadi. Aniqroq rasm yuklang yoki Gemini API kalitini kiriting.", 4500);
 }
 
 // Call Google Gemini Vision API
 async function callGeminiVision(dataUrl, apiKey) {
   const base64Data = dataUrl.split(',')[1];
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
 
   const prompt = `Siz texnik qurilmalar, kompyuter jihozlari va elektronika bo'yicha kuchli mutaxassissiz. 
 Ushbu rasmdagi texnik qurilma yoki elektron komponentni aniqlang.
