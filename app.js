@@ -712,8 +712,8 @@ let activeCatalogCategory = 'all';
 
 function renderCatalog(filterText = '') {
   catalogList.innerHTML = '';
-  const externalSet = ['monitor', 'keyboard', 'laptop', 'mouse', 'printer', 'scanner', 'projector', 'system_unit', 'graphics_tablet', 'gamepad', 'speaker', 'headphones', 'usb_flash', 'webcam', 'microphone', 'smartphone'];
-  const internalSet = ['motherboard', 'cpu', 'ram', 'gpu', 'ssd', 'power_supply', 'ups'];
+  const externalSet = ['monitor', 'keyboard', 'laptop', 'mouse', 'printer', 'scanner', 'projector', 'system_unit', 'graphics_tablet', 'gamepad', 'speaker', 'headphones', 'usb_flash', 'webcam', 'microphone', 'smartphone', 'external_hdd', 'usb_hub', 'vr_headset', 'printer_3d', 'smartwatch'];
+  const internalSet = ['motherboard', 'cpu', 'ram', 'gpu', 'ssd', 'hdd', 'cpu_cooler', 'power_supply', 'ups', 'power_bank'];
 
   const filtered = DEVICES_DATABASE.filter(d => {
     if (activeCatalogCategory === 'external' && !externalSet.includes(d.id)) return false;

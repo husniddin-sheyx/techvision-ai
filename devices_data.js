@@ -1099,6 +1099,201 @@ window.addEventListener("gamepadconnected", (e) => {
     applications: "Mobil dasturlash (Flutter/React Native), AR/VR, kundalik aloqa.",
     wiring: "USB kabel orqali kompyuterga ADB (Android Debug Bridge) rejimida ulanadi.",
     keywords: ["smartphone", "phone", "smartfon", "iphone", "android", "cellular telephone", "mobile"]
+  },
+  {
+    id: "external_hdd",
+    name: "Tashqi Qattiq Disk (External HDD/SSD)",
+    category: "Tashqi Kompyuter Qurilmalari (Saqlash)",
+    en_name: "External Hard Drive",
+    icon: "💽",
+    summary: "Katta hajmdagi loyihalar, zaxira nusxalar va ma'lumotlarni saqlash uchun portativ xotira qurilmasi.",
+    purpose: "1 TB dan 8 TB gacha bo'lgan ma'lumotlarni USB 3.2 / Type-C orqali tezkor ko'chirish va saqlash.",
+    how_it_works: "Ichidagi SATA/NVMe disk USB-to-SATA/NVMe ko'prik kontrolleri orqali kompyuterga ulanadi.",
+    structure: [
+      { part: "Himoya Korpusi", desc: "Zarba va changdan saqlaydi." },
+      { part: "SATA / NVMe Disk", desc: "Asosiy xotira moduli." },
+      { part: "USB 3.2 / Type-C Porti", desc: "5–10 Gbps tezlikda ma'lumot uzatadi." }
+    ],
+    specs: { "Hajmi": "1 TB – 8 TB", "Tezlik": "130 – 1050 MB/s", "Interfeys": "USB 3.2 / USB-C" },
+    applications: "Loyiha arxivlari, video montaj, tizim zaxira nusxalari (Backup).",
+    keywords: ["external hdd", "external ssd", "tashqi disk", "portable drive"]
+  },
+  {
+    id: "usb_hub",
+    name: "USB Hub / Type-C Docking Station",
+    category: "Tashqi Kompyuter Qurilmalari (Kengaytirish)",
+    en_name: "USB-C Hub / Dock",
+    icon: "🔌",
+    summary: "Bitta USB-C portini bir nechta USB-A, HDMI, Ethernet va SD-karta portlariga aylantiruvchi adapter.",
+    purpose: "Noutbuklarga bir vaqtda monitor, sichqoncha, klaviatura, tarmoq kabeli va fleshka ulash.",
+    how_it_works: "Ichki USB Hub kontrolleri va DisplayPort Alt Mode chipi signallarni alohida portlarga taqsimlaydi.",
+    structure: [
+      { part: "USB-C Asosiy Kabel", desc: "Noutbukka ulanadi va 100W gacha quvvat o'tkazadi." },
+      { part: "USB 3.0 & HDMI Portlari", desc: "4K monitor va periferiyani ulash uchun." },
+      { part: "RJ45 & SD Reader", desc: "Simli internet va xotira kartalari uchun." }
+    ],
+    specs: { "Portlar": "6-in-1 dan 12-in-1 gacha", "Video": "4K @ 60Hz HDMI", "Quvvat": "100W Power Delivery" },
+    applications: "Zamonaviy ultrabuklar, MacBook va dasturchi ish stollari.",
+    keywords: ["usb hub", "docking station", "type-c hub", "adapter"]
+  },
+  {
+    id: "cpu_cooler",
+    name: "Protsessor Kuleri (CPU Cooler)",
+    category: "Kompyuter jihozlari",
+    en_name: "CPU Cooling System",
+    icon: "❄️",
+    summary: "Protsessordan chiqayotgan kuchli issiqlikni so'rib olib tarqatuvchi sovutish tizimi.",
+    purpose: "CPU haroratini xavfsiz darajada (40–80°C) ushlab, qizib ketish (throttling) oldini olish.",
+    how_it_works: "Mis issiqlik trubkalari (heatpipes) protsessor issiqligini alyuminiy radiatorga olib chiqadi, ventilyator esa uni sovutadi.",
+    structure: [
+      { part: "Mis Taglik va Issiqlik Trubkalari", desc: "Issiqlikni tez o'tkazadi." },
+      { part: "Alyuminiy Radiator Qanotlari", desc: "Issiqlikni havoga tarqatadi." },
+      { part: "PWM Ventilyator", desc: "Haroratga qarab aylanish tezligini o'zgartiradi." }
+    ],
+    specs: { "TDP quvvati": "95W – 250W", "Tezlik": "800 – 2200 RPM", "Ulanish": "4-pin PWM" },
+    applications: "Desktop kompyuterlar, serverlar, render stansiyalari.",
+    keywords: ["cpu cooler", "kuler", "heatsink", "fan", "sovutgich"]
+  },
+  {
+    id: "hdd",
+    name: "Mexanik Qattiq Disk (HDD)",
+    category: "Kompyuter jihozlari",
+    en_name: "Hard Disk Drive (HDD)",
+    icon: "💿",
+    summary: "Magnit plastinalar va o'qish kallagi yordamida katta hajmli ma'lumotlarni arzon narxda saqlovchi disk.",
+    purpose: "Arxivlar, video fayllar, server ma'lumotlar bazalarini uzoq muddat saqlash.",
+    how_it_works: "Shpindel dvigatel magnit diskni 5400–7200 RPM tezlikda aylantiradi, magnit kallak esa sektorlarga yozadi/o'qiydi.",
+    structure: [
+      { part: "Magnit Plastinalar", desc: "Ma'lumot bitlarini magnit maydon sifatida saqlaydi." },
+      { part: "Harakatlanuvchi O'qish Kallagi", desc: "Nanometr masofada turib ma'lumot o'qiydi." },
+      { part: "SATA III Kontroller", desc: "Ona plata bilan 6 Gbps tezlikda bog'lanadi." }
+    ],
+    specs: { "Hajmi": "1 TB – 20 TB", "Tezlik": "5400 / 7200 RPM", "Interfeys": "SATA III" },
+    applications: "Ma'lumotlar markazlari, NAS serverlar, videokuzatuv tizimlari.",
+    keywords: ["hdd", "hard disk", "sata hdd", "qattiq disk"]
+  },
+  {
+    id: "ethernet_cable",
+    name: "Tarmoq Kabeli (UTP / RJ45)",
+    category: "Tarmoq Qurilmalari",
+    en_name: "Ethernet Patch Cord (RJ45)",
+    icon: "🔗",
+    summary: "Kompyuter va router/switch o'rtasida barqaror simli internet aloqasini ta'minlovchi kabel.",
+    purpose: "Wi-Fi ga nisbatan past kechikish (ping) va yuqori tezlikda lokal/global tarmoqqa ulanish.",
+    how_it_works: "Ichidagi 8 ta (4 juft) o'ralgan mis simlar elektromagnit shovqinlarni kamaytirib, Gigabit signal uzatadi.",
+    structure: [
+      { part: "RJ45 (8P8C) Konnektor", desc: "Oltin qoplamali 8 ta kontaktli ulagich." },
+      { part: "4 Juft O'ralgan Mis Simlar (Twisted Pair)", desc: "Ma'lumot uzatish va qabul qilish juftlari." }
+    ],
+    specs: { "Kategoriya": "Cat5e / Cat6 / Cat6a", "Tezlik": "1 Gbps – 10 Gbps", "Maksimal uzunlik": "100 metr" },
+    applications: "Ofislar, kompyuter xonalari, serverlar, onlayn o'yinlar.",
+    keywords: ["ethernet", "rj45", "lan cable", "utp", "cat6"]
+  },
+  {
+    id: "vr_headset",
+    name: "VR Shlem (Virtual Reallik Ko'zoynagi)",
+    category: "Multimediya va Kelajak Texnologiyalari",
+    en_name: "Virtual Reality Headset",
+    icon: "🥽",
+    summary: "Foydalanuvchini 360° uch o'lchamli virtual muhitga olib kiruvchi interaktiv displey va datchiklar tizimi.",
+    purpose: "3D simulyatorlar, o'yinlar, arxitektura vizualizatsiyasi va virtual laboratoriyalar.",
+    how_it_works: "Har bir ko'z uchun yuqori aniqlikdagi ekranlar va ichki giroskop/kameralar bosh harakatini real vaqtda kuzatadi.",
+    structure: [
+      { part: "Ikki Ko'zli OLED/LCD Ekranlar", desc: "Stereoskopik 3D tasvir yaratadi." },
+      { part: "Kuzatuv Kameralari (6DoF)", desc: "Bosh va qo'l harakatlarini fazoda aniqlaydi." },
+      { part: "Fazoviy Audio Dinamiklar", desc: "360° ovoz effektini beradi." }
+    ],
+    specs: { "Ruxsat": "4K+ (har ko'zga ~2K)", "Yangilanish": "90 – 120 Hz", "Kuzatuv": "6DoF Inside-Out" },
+    applications: "Unity/Unreal 3D dasturlash, tibbiy va muhandislik simulyatorlari.",
+    keywords: ["vr", "virtual reality", "oculus", "meta quest", "vr headset"]
+  },
+  {
+    id: "printer_3d",
+    name: "3D Printer",
+    category: "Raqamli Ishlab Chiqarish",
+    en_name: "3D Printer (FDM)",
+    icon: "🏗️",
+    summary: "Kompyuterdagi 3D modelni (.STL/.OBJ) qatlam-baqatlam eritilgan plastikdan haqiqiy jismga aylantiruvchi qurilma.",
+    purpose: "Robot qismlari, korpuslar, prototiplar va o'quv maketlarini chop etish.",
+    how_it_works: "G-kod dasturi asosida ekstruuder boshchasi X/Y/Z o'qlari bo'ylab harakatlanib, PLA/ABS plastikni 200°C da eritib quyadi.",
+    structure: [
+      { part: "Ekstruder va Issiq Uchi (Hotend)", desc: "Plastik ipni (filament) eritib chiqaradi." },
+      { part: "Isitiladigan Ishchi Stol (Heatbed)", desc: "Modelning tekis yopishishini ta'minlaydi." },
+      { part: "X/Y/Z Qadamli Dvigatellar", desc: "0.1 mm aniqlikda harakatlantiradi." }
+    ],
+    specs: { "Texnologiya": "FDM / SLA", "Aniqlik": "0.1 – 0.2 mm", "Fayl formati": "STL, OBJ, G-code" },
+    applications: "Robototexnika, sanoat dizayni, tibbiyot, universitet laboratoriyalari.",
+    keywords: ["3d printer", "fdm", "ender", "prusa", "filament"]
+  },
+  {
+    id: "power_bank",
+    name: "Power Bank (Portativ Quvvat Manbai)",
+    category: "Elektr Ta'minoti Qurilmalari",
+    en_name: "Portable Power Bank",
+    icon: "⚡",
+    summary: "Smartfon, planshet va noutbuklarni rozetkasiz quvvatlash uchun ko'chma litiy-polimer akkumulyator.",
+    purpose: "Safarda yoki elektr yo'q paytda mobil va IoT qurilmalarni quvvat bilan ta'minlash.",
+    how_it_works: "3.7V li litiy batareyalarni ichki DC-DC Boost kontrolleri 5V/9V/20V (PD) ga ko'tarib chiqaradi.",
+    structure: [
+      { part: "Li-Po / Li-Ion Batareya Elementlari", desc: "Elektr energiyasini saqlaydi." },
+      { part: "BMS Himoya va PD Kontroller", desc: "Tez zaryadlash (Fast Charge) ni boshqaradi." },
+      { part: "USB-A / USB-C Portlari", desc: "Chiqish va qayta quvvatlash uchun." }
+    ],
+    specs: { "Sig'im": "10,000 – 30,000 mAh", "Quvvat": "18W – 100W PD", "Portlar": "USB-C, USB-A" },
+    applications: "Mobil qurilmalar, Raspberry Pi/Arduino portativ loyihalari.",
+    keywords: ["power bank", "powerbank", "portable charger", "batareya"]
+  },
+  {
+    id: "wifi_adapter",
+    name: "USB Wi-Fi / Bluetooth Adapter",
+    category: "Tarmoq Qurilmalari",
+    en_name: "USB Wireless Adapter",
+    icon: "📶",
+    summary: "Simsiz tarmoq moduli bo'lmagan desktop kompyuterlarga Wi-Fi va Bluetooth qo'shuvchi ixcham qurilma.",
+    purpose: "Tizim blokini simsiz internetga va Bluetooth quloqchin/sichqonchalarga ulash.",
+    how_it_works: "USB portdan quvvat olib, RF transceiver chipi va antenna orqali 2.4/5 GHz radioto'lqinlarda ma'lumot almashadi.",
+    structure: [
+      { part: "Tashqi Yo'naltirilgan Antenna", desc: "Signal qabul qilish masofasini oshiradi." },
+      { part: "Wi-Fi / BT Radio Chipi", desc: "802.11ac/ax (Wi-Fi 6) protokolini qayta ishlaydi." }
+    ],
+    specs: { "Standart": "Wi-Fi 5 / Wi-Fi 6", "Tezlik": "600 – 1800 Mbps", "Chastota": "2.4 GHz & 5 GHz" },
+    applications: "Desktop PC lar, Linux/Kali tarmoq testlari.",
+    keywords: ["wifi adapter", "dongle", "wireless usb", "bluetooth adapter"]
+  },
+  {
+    id: "server_rack",
+    name: "Server Shkafi / Server Bloki",
+    category: "Tarmoq va Server Tizimlari",
+    en_name: "Rackmount Server",
+    icon: "🗄️",
+    summary: "Veb-saytlar, ma'lumotlar bazalari va bulutli xizmatlarni 24/7 uzluksiz ishlatib turuvchi kuchli kompyuter.",
+    purpose: "Backend dasturlar, API lar, Docker konteynerlar va katta ma'lumotlar bazalarini joylashtirish.",
+    how_it_works: "Ko'p yadroli Xeon/EPYC protsessorlar, ECC xotira va RAID disklar Linux tizimida doimiy xizmat ko'rsatadi.",
+    structure: [
+      { part: "Hot-Swap RAID Disklar", desc: "Serverni o'chirmasdan disk almashtirish imkoniyati." },
+      { part: "Ikki Baravar Quvvat Bloki", desc: "Biri o'chsa ikkinchisi ishlaydi." },
+      { part: "Yuqori Tezlikdagi Kulerlar", desc: "24/7 sovutishni ta'minlaydi." }
+    ],
+    specs: { "Form-faktor": "1U / 2U / 4U Rack", "RAM": "64 GB – 2 TB ECC", "Tarmoq": "10 Gbps Dual SFP+" },
+    applications: "Cloud hosting (Render/AWS), ma'lumotlar markazlari, DevOps.",
+    keywords: ["server", "rack", "data center", "nas", "mainframe"]
+  },
+  {
+    id: "smartwatch",
+    name: "Aqlli Soat (Smartwatch)",
+    category: "Portativ Kompyuter Qurilmalari",
+    en_name: "Smartwatch",
+    icon: "⌚",
+    summary: "Bilakka taqiladigan, bildirishnomalar, puls, qadam va dasturlarni boshqaruvchi mini-kompyuter.",
+    purpose: "Sog'liqni kuzatish, sport, tezkor bildirishnomalar va NFC to'lovlar.",
+    how_it_works: "Past energiyali ARM chipi optik yurak urishi datchigi va Bluetooth Low Energy (BLE) orqali smartfon bilan bog'lanadi.",
+    structure: [
+      { part: "AMOLED Sensorli Ekran", desc: "Kichik doira yoki to'rtburchak displey." },
+      { part: "Optik PPG Sensor", desc: "Yashil/qizil LED bilan puls va kislorodni o'lchaydi." }
+    ],
+    specs: { "Aloqa": "Bluetooth 5.3, Wi-Fi, NFC", "Batareya": "2 – 14 kun", "Himoya": "IP68 / 5ATM" },
+    applications: "WearOS / WatchOS ilovalari, fitnes, IoT.",
+    keywords: ["smartwatch", "apple watch", "aqlli soat", "watch"]
   }
 ];
 

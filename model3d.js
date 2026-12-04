@@ -440,6 +440,17 @@
     if (text.includes('ups') || text.includes('uzluksiz quvvat')) return 'ups';
     if (text.includes('kommutator') || text.includes('network switch')) return 'network_switch';
     if (text.includes('smartfon') || text.includes('smartphone')) return 'smartphone';
+    if (text.includes('tashqi qattiq') || text.includes('external')) return 'external_hdd';
+    if (text.includes('usb hub') || text.includes('dock')) return 'usb_hub';
+    if (text.includes('kuler') || text.includes('cooler')) return 'cpu_cooler';
+    if (text.includes('qattiq disk') || text.includes('hdd')) return 'hdd';
+    if (text.includes('tarmoq kabeli') || text.includes('ethernet') || text.includes('rj45')) return 'ethernet_cable';
+    if (text.includes('vr') || text.includes('virtual')) return 'vr_headset';
+    if (text.includes('3d printer')) return 'printer_3d';
+    if (text.includes('power bank')) return 'power_bank';
+    if (text.includes('wi-fi adapter') || text.includes('wifi adapter')) return 'wifi_adapter';
+    if (text.includes('server')) return 'server_rack';
+    if (text.includes('aqlli soat') || text.includes('smartwatch')) return 'smartwatch';
     if (text.includes('arduino')) return 'arduino_uno';
     if (text.includes('raspberry')) return 'raspberry_pi';
     if (text.includes('ona plata') || text.includes('motherboard')) return 'motherboard';
@@ -990,6 +1001,98 @@
         phoneScreen.position.set(0, 0, 0.075);
         g.add(phoneScreen);
         addRoundedBox(g, 0.45, 0.48, 0.05, 0.08, -0.3, 0.85, -0.09, mDarkChip); // Camera bump
+        break;
+      }
+
+      case 'external_hdd': {
+        addRoundedBox(g, 1.8, 0.28, 2.6, 0.15, 0, 0, 0, mat(0x18181b, 0.4, 0.4));
+        addRoundedBox(g, 1.6, 0.06, 2.2, 0.1, 0, 0.15, 0, mat(0x27272a, 0.5, 0.35));
+        addBox(g, 0.25, 0.08, 0.08, 0, 0.16, 0.9, mat(0x38bdf8, 0.5, 0.2, 0x0ea5e9));
+        break;
+      }
+
+      case 'usb_hub': {
+        addRoundedBox(g, 2.6, 0.24, 0.85, 0.12, 0.2, 0, 0, mSilver);
+        for (let i = 0; i < 4; i++) {
+          addBox(g, 0.3, 0.12, 0.1, -0.6 + i * 0.5, 0, 0.43, mDarkChip);
+        }
+        addCurvedCable(g, [[-1.1, 0, 0], [-1.7, -0.05, 0.2], [-2.1, -0.1, 0.5]], 0.04, mBlackPlastic);
+        break;
+      }
+
+      case 'cpu_cooler': {
+        addRoundedBox(g, 1.5, 1.5, 0.9, 0.08, 0, 0.2, 0, mSilver); // Fins
+        const cFan = createFan(0.65);
+        cFan.position.set(0, 0.2, 0.52);
+        g.add(cFan);
+        animatedParts.push({ mesh: cFan, axis: 'z', speed: 0.14 });
+        addBox(g, 0.9, 0.16, 0.9, 0, -0.7, 0, mCopper); // Copper base
+        break;
+      }
+
+      case 'hdd': {
+        addRoundedBox(g, 2.0, 0.38, 2.8, 0.1, 0, 0, 0, mSilver);
+        addCyl(g, 0.72, 0.72, 0.08, 0, 0.2, -0.25, mDarkChip, 32);
+        addCyl(g, 0.22, 0.22, 0.12, 0, 0.22, -0.25, mSilver, 24);
+        break;
+      }
+
+      case 'ethernet_cable': {
+        addRoundedBox(g, 0.7, 0.45, 0.9, 0.08, -0.9, 0, 0, mat(0x38bdf8, 0.2, 0.3));
+        addRoundedBox(g, 0.7, 0.45, 0.9, 0.9, 0, 0, 0, mat(0x38bdf8, 0.2, 0.3));
+        addCurvedCable(g, [[-0.5, 0, 0], [0, 0.45, 0.3], [0.5, 0, 0]], 0.08, mat(0x0284c7, 0.2, 0.5));
+        break;
+      }
+
+      case 'vr_headset': {
+        addRoundedBox(g, 2.3, 1.05, 1.1, 0.35, 0, 0, 0.25, mat(0xe4e4e7, 0.2, 0.35));
+        addRoundedBox(g, 2.1, 0.85, 0.15, 0.3, 0, 0, 0.78, mat(0x09090b, 0.7, 0.15));
+        const strap = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.09, 12, 32, Math.PI), mBlackPlastic);
+        strap.rotation.x = Math.PI / 2;
+        strap.rotation.z = Math.PI;
+        strap.position.set(0, 0, -0.15);
+        g.add(strap);
+        break;
+      }
+
+      case 'printer_3d': {
+        addRoundedBox(g, 2.4, 0.22, 2.4, 0.1, 0, -1.0, 0, mDarkChip); // Base
+        addBox(g, 0.15, 2.4, 0.15, -1.05, 0.2, 0, mDarkChip); // Left gantry
+        addBox(g, 0.15, 2.4, 0.15, 1.05, 0.2, 0, mDarkChip); // Right gantry
+        addBox(g, 2.25, 0.15, 0.15, 0, 1.4, 0, mDarkChip); // Top bar
+        addRoundedBox(g, 1.8, 0.08, 1.8, 0.06, 0, -0.82, 0, mSilver); // Heatbed
+        addRoundedBox(g, 0.45, 0.45, 0.45, 0.06, 0, 0.35, 0, mat(0x0284c7, 0.3, 0.4)); // Extruder
+        break;
+      }
+
+      case 'power_bank': {
+        addRoundedBox(g, 1.35, 0.38, 2.5, 0.2, 0, 0, 0, mat(0x18181b, 0.4, 0.4));
+        addBox(g, 0.5, 0.05, 0.2, 0, 0.2, -0.8, mat(0x10b981, 0.4, 0.2, 0x10b981));
+        break;
+      }
+
+      case 'wifi_adapter': {
+        addRoundedBox(g, 0.85, 0.25, 1.3, 0.1, 0, -0.3, 0, mDarkChip);
+        addBox(g, 0.5, 0.12, 0.45, 0, -0.3, 0.8, mSilver);
+        addCyl(g, 0.06, 0.08, 1.6, 0, 0.55, -0.4, mBlackPlastic);
+        break;
+      }
+
+      case 'server_rack': {
+        addRoundedBox(g, 2.2, 2.8, 2.2, 0.1, 0, 0, 0, mat(0x09090b, 0.4, 0.45));
+        for (let y = -0.9; y <= 0.9; y += 0.45) {
+          addRoundedBox(g, 1.9, 0.32, 0.1, 0.04, 0, y, 1.12, mat(0x1e293b, 0.5, 0.35));
+          addBox(g, 0.15, 0.06, 0.05, 0.7, y, 1.18, mat(0x38bdf8, 0.4, 0.2, 0x0ea5e9));
+        }
+        break;
+      }
+
+      case 'smartwatch': {
+        addRoundedBox(g, 1.1, 1.3, 0.25, 0.25, 0, 0, 0, mSilver);
+        const wScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 1.08), createCodeScreenTexture());
+        wScreen.position.set(0, 0, 0.13);
+        g.add(wScreen);
+        addRoundedBox(g, 0.65, 2.5, 0.1, 0.1, 0, 0, -0.05, mat(0x1e293b, 0.1, 0.7));
         break;
       }
 
