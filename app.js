@@ -963,12 +963,11 @@ function updateResistorCalc() {
   if (el) el.addEventListener('change', updateResistorCalc);
 });
 
-// Initialize default view with external computer mouse
+// Initialize default view with external computer monitor
 window.addEventListener('DOMContentLoaded', () => {
   updateApiBtnStatus();
-  const defaultDev = DEVICES_DATABASE.find(d => d.id === 'mouse') || DEVICES_DATABASE[0];
+  const defaultDev = DEVICES_DATABASE.find(d => d.id === 'monitor') || DEVICES_DATABASE[0];
   displayDeviceDetails(defaultDev);
-  updateResistorCalc();
   if (window.lucide) lucide.createIcons();
 });
 

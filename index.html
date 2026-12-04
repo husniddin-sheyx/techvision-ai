@@ -63,10 +63,6 @@
           <i data-lucide="help-circle" class="icon-sm"></i>
           <span>Test</span>
         </button>
-        <button class="tab-btn" data-tab="resistor-calc">
-          <i data-lucide="sliders" class="icon-sm"></i>
-          <span>Rezistor</span>
-        </button>
       </div>
 
       <!-- TAB 1: CAMERA VIEW -->
@@ -164,122 +160,26 @@
         </div>
       </div>
 
-      <!-- TAB 5: RESISTOR COLOR CODE CALCULATOR -->
-      <div id="tabContent-resistor-calc" style="display:none;">
-        <div class="quiz-container">
-          <h3 style="font-size: 0.98rem; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">4-Halqali
-            Rezistor Kalkulyatori</h3>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;">Ranglarni tanlang va qarshilik
-            qiymatini hisoblang:</p>
-
-          <!-- SVG Visual Resistor -->
-          <div style="text-align: center; margin: 14px 0;">
-            <svg width="240" height="60" viewBox="0 0 240 60">
-              <line x1="10" y1="30" x2="50" y2="30" stroke="#71717a" stroke-width="4" />
-              <line x1="190" y1="30" x2="230" y2="30" stroke="#71717a" stroke-width="4" />
-              <path d="M 50 15 Q 60 30 50 45 L 190 45 Q 180 30 190 15 Z" fill="#d4a373" stroke="#b08968"
-                stroke-width="2" />
-              <rect id="svgBand1" x="75" y="15" width="10" height="30" fill="#8b5a2b" />
-              <rect id="svgBand2" x="105" y="18" width="10" height="24" fill="#000000" />
-              <rect id="svgBand3" x="135" y="18" width="10" height="24" fill="#ff7f00" />
-              <rect id="svgBand4" x="165" y="15" width="10" height="30" fill="#ffd700" />
-            </svg>
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.82rem;">
-            <div>
-              <label class="field-label">1-Halqa (1-raqam)</label>
-              <select id="band1Select" class="modal-input select-compact">
-                <option value="1">Jigarrang (1)</option>
-                <option value="2">Qizil (2)</option>
-                <option value="3">Apelsin (3)</option>
-                <option value="4">Sariq (4)</option>
-                <option value="5">Yashil (5)</option>
-                <option value="6">Moviy (6)</option>
-                <option value="7">Binafsha (7)</option>
-                <option value="8">Kulrang (8)</option>
-                <option value="9">Oq (9)</option>
-              </select>
-            </div>
-            <div>
-              <label class="field-label">2-Halqa (2-raqam)</label>
-              <select id="band2Select" class="modal-input select-compact">
-                <option value="0" selected>Qora (0)</option>
-                <option value="1">Jigarrang (1)</option>
-                <option value="2">Qizil (2)</option>
-                <option value="3">Apelsin (3)</option>
-                <option value="4">Sariq (4)</option>
-                <option value="5">Yashil (5)</option>
-                <option value="6">Moviy (6)</option>
-                <option value="7">Binafsha (7)</option>
-                <option value="8">Kulrang (8)</option>
-                <option value="9">Oq (9)</option>
-              </select>
-            </div>
-            <div>
-              <label class="field-label">3-Halqa (Ko'paytiruvchi)</label>
-              <select id="band3Select" class="modal-input select-compact">
-                <option value="1">Qora (x1)</option>
-                <option value="10">Jigarrang (x10)</option>
-                <option value="100">Qizil (x100)</option>
-                <option value="1000" selected>Apelsin (x1 kΩ)</option>
-                <option value="10000">Sariq (x10 kΩ)</option>
-                <option value="100000">Yashil (x100 kΩ)</option>
-                <option value="1000000">Moviy (x1 MΩ)</option>
-              </select>
-            </div>
-            <div>
-              <label class="field-label">4-Halqa (Aniqlik)</label>
-              <select id="band4Select" class="modal-input select-compact">
-                <option value="5" selected>Oltin (±5%)</option>
-                <option value="10">Kumush (±10%)</option>
-                <option value="1">Jigarrang (±1%)</option>
-                <option value="2">Qizil (±2%)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="resistor-result-box">
-            <div
-              style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">
-              Hisoblangan qarshilik</div>
-            <div id="calcResValue"
-              style="font-size: 1.35rem; font-weight: 700; color: var(--primary); font-family: var(--font-mono); margin-top: 2px;">
-              10 kΩ ±5%</div>
-          </div>
-        </div>
-      </div>
-
       <!-- SAMPLES / QUICK DEMO CHIPS -->
       <div class="samples-bar">
         <div class="samples-title">Tezkor namuna qurilmalar</div>
         <div class="samples-chips">
-          <button class="sample-chip" data-id="mouse"><i data-lucide="mouse" class="icon-xs"></i> Sichqoncha</button>
           <button class="sample-chip" data-id="monitor"><i data-lucide="monitor" class="icon-xs"></i> Monitor</button>
-          <button class="sample-chip" data-id="keyboard"><i data-lucide="keyboard" class="icon-xs"></i>
-            Klaviatura</button>
-          <button class="sample-chip" data-id="printer"><i data-lucide="printer" class="icon-xs"></i> Printer</button>
+          <button class="sample-chip" data-id="keyboard"><i data-lucide="keyboard" class="icon-xs"></i> Klaviatura</button>
           <button class="sample-chip" data-id="laptop"><i data-lucide="laptop" class="icon-xs"></i> Noutbuk</button>
+          <button class="sample-chip" data-id="mouse"><i data-lucide="mouse" class="icon-xs"></i> Sichqoncha</button>
+          <button class="sample-chip" data-id="printer"><i data-lucide="printer" class="icon-xs"></i> Printer</button>
+          <button class="sample-chip" data-id="scanner"><i data-lucide="scan-line" class="icon-xs"></i> Skaner</button>
+          <button class="sample-chip" data-id="projector"><i data-lucide="projector" class="icon-xs"></i> Proyektor</button>
+          <button class="sample-chip" data-id="system_unit"><i data-lucide="pc-case" class="icon-xs"></i> Tizim Bloki</button>
+          <button class="sample-chip" data-id="graphics_tablet"><i data-lucide="pen-tool" class="icon-xs"></i> Grafik Planshet</button>
+          <button class="sample-chip" data-id="gamepad"><i data-lucide="gamepad-2" class="icon-xs"></i> Geympad</button>
           <button class="sample-chip" data-id="speaker"><i data-lucide="speaker" class="icon-xs"></i> Kalonka</button>
-          <button class="sample-chip" data-id="headphones"><i data-lucide="headphones" class="icon-xs"></i>
-            Quloqchin</button>
-          <button class="sample-chip" data-id="usb_flash"><i data-lucide="hard-drive" class="icon-xs"></i>
-            Fleshka</button>
+          <button class="sample-chip" data-id="headphones"><i data-lucide="headphones" class="icon-xs"></i> Quloqchin</button>
+          <button class="sample-chip" data-id="usb_flash"><i data-lucide="hard-drive" class="icon-xs"></i> Fleshka</button>
           <button class="sample-chip" data-id="webcam"><i data-lucide="webcam" class="icon-xs"></i> Veb-kamera</button>
           <button class="sample-chip" data-id="microphone"><i data-lucide="mic" class="icon-xs"></i> Mikrofon</button>
-          <button class="sample-chip" data-id="arduino_uno"><i data-lucide="cpu" class="icon-xs"></i> Arduino
-            Uno</button>
-          <button class="sample-chip" data-id="raspberry_pi"><i data-lucide="circuit-board" class="icon-xs"></i>
-            Raspberry Pi</button>
-          <button class="sample-chip" data-id="motherboard"><i data-lucide="server" class="icon-xs"></i> Ona
-            plata</button>
-          <button class="sample-chip" data-id="cpu"><i data-lucide="cpu" class="icon-xs"></i> Protsessor</button>
-          <button class="sample-chip" data-id="ram"><i data-lucide="memory-stick" class="icon-xs"></i> RAM</button>
-          <button class="sample-chip" data-id="gpu"><i data-lucide="tv" class="icon-xs"></i> Videokarta</button>
-          <button class="sample-chip" data-id="multimeter"><i data-lucide="gauge" class="icon-xs"></i>
-            Multimetr</button>
-          <button class="sample-chip" data-id="resistor"><i data-lucide="activity" class="icon-xs"></i>
-            Rezistor</button>
+          <button class="sample-chip" data-id="smartphone"><i data-lucide="smartphone" class="icon-xs"></i> Smartfon</button>
         </div>
       </div>
     </section>
