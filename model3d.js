@@ -1147,8 +1147,9 @@
       label.textContent = `${device.name} — 3D Maket`;
     }
 
-    // Agar 'models/<id>.glb' haqiqiy 3D model fayli mavjud bo'lsa, uni yuklaydi
-    if (window.location.protocol !== 'file:' && typeof THREE.GLTFLoader === 'function') {
+    // Faqat mavjud .glb fayllar ro'yxati (keshdan eski fayl yuklanmasligi uchun)
+    const availableGlb = ['keyboard', 'laptop', 'speaker'];
+    if (window.location.protocol !== 'file:' && typeof THREE.GLTFLoader === 'function' && availableGlb.includes(modelType)) {
       const loader = new THREE.GLTFLoader();
       const glbPath = `models/${modelType}.glb`;
       loader.load(
