@@ -72,6 +72,7 @@
     // Mouse & Touch Orbit Controls
     const dom = renderer.domElement;
     dom.style.cursor = 'grab';
+    dom.style.touchAction = 'none';
 
     dom.addEventListener('pointerdown', (e) => {
       isDragging = true;

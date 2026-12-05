@@ -899,6 +899,29 @@ body {
   transform: translateY(0);
 }
 
+/* MOBILE RESPONSIVE (PHONES) */
+@media (max-width: 640px) {
+  .app-header { padding: 0.65rem 0.9rem; }
+  .logo-icon { width: 34px; height: 34px; }
+  .logo-title { font-size: 1rem; }
+  .logo-subtitle { font-size: 0.65rem; }
+  .api-key-btn { padding: 5px 10px; font-size: 0.76rem; }
+  .main-content { margin: 0.75rem auto; padding: 0 0.75rem 1.5rem; gap: 0.9rem; }
+  .card-panel { padding: 0.9rem; border-radius: var(--radius-md); }
+  .nav-tabs { gap: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn { padding: 7px 10px; font-size: 0.76rem; }
+  .controls-bar { gap: 6px; }
+  .controls-bar .btn { flex: 1; justify-content: center; font-size: 0.78rem; padding: 8px 10px; }
+  .result-header { flex-wrap: wrap; }
+  .device-title { font-size: 1.1rem; }
+  .model3d-controls { flex-wrap: wrap; }
+  .model3d-viewport-wrap { height: 230px; }
+  .audio-action-card { flex-wrap: wrap; }
+  .quiz-options { grid-template-columns: 1fr; }
+  .catalog-grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
+}
+
 /* PRINT */
 @media print {
   body { background: #fff !important; color: #000 !important; }
