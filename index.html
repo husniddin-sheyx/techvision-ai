@@ -352,6 +352,21 @@
           </div>
           <pre class="code-box" id="resCodeBlock"><code></code></pre>
         </div>
+
+        <!-- 8. AI YORDAMCHI (SAVOL-JAVOB) -->
+        <div class="info-section" id="resAiChatSection">
+          <div class="section-headline">
+            <i data-lucide="message-square" class="icon-sm"></i>
+            <span>Qurilma bo'yicha AI Yordamchi</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="aiChatInput" class="modal-input" style="margin-bottom:0;" placeholder="Masalan: Buni Python'da qanday ulayman?" />
+            <button class="btn btn-primary" id="aiChatSendBtn" style="white-space:nowrap;">
+              <i data-lucide="send" class="icon-xs"></i> So'rash
+            </button>
+          </div>
+          <div id="aiChatAnswer" class="info-text" style="display:none; margin-top:8px; border-color:rgba(56,189,248,0.3);"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -390,9 +405,9 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet" defer></script>
-  <script src="devices_data.js?v=13"></script>
-  <script src="model3d.js?v=13"></script>
-  <script src="app.js?v=13"></script>
+  <script src="devices_data.js?v=14"></script>
+  <script src="model3d.js?v=14"></script>
+  <script src="app.js?v=14"></script>
   <script>
     if (window.lucide) {
       lucide.createIcons();

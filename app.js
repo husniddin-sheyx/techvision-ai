@@ -1075,3 +1075,51 @@ window.addEventListener('DOMContentLoaded', () => {
   if (window.lucide) lucide.createIcons();
 });
 
+// ---------------- AI Q&A ASSISTANT ----------------
+const aiChatInput = document.getElementById('aiChatInput');
+const aiChatSendBtn = document.getElementById('aiChatSendBtn');
+const aiChatAnswer = document.getElementById('aiChatAnswer');
+
+async function askDeviceQuestion() {
+  if (!currentDevice || !aiChatInput) return;
+  const q = aiChatInput.value.trim();
+  if (!q) return;
+
+  aiChatAnswer.style.display = 'block';
+  aiChatAnswer.textContent = "Javob tayyorlanmoqda...";
+
+  if (geminiApiKey) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`;
+      const prompt = `Foydalanuvchi "${currentDevice.name}" (${currentDevice.en_name || ''}) qurilmasi haqida so'ramoqda: "${q}". O'zbek tilida qisqa, aniq va amaliy (agar kerak bo'lsa dasturlash kodi bilan) javob bering.`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      if (res.ok) {
+        const json = await res.json();
+        aiChatAnswer.textContent = json.candidates[0].content.parts[0].text;
+        return;
+      }
+    } catch (e) {
+      console.warn("AI Chat xatosi:", e);
+    }
+  }
+
+  // Lokal aqlli javob (kalit kiritilmagan bo'lsa)
+  const lower = q.toLowerCase();
+  if (lower.includes('kod') || lower.includes('python') || lower.includes('dastur')) {
+    aiChatAnswer.textContent = currentDevice.code_sample
+      ? `Kod namunasi:\n${currentDevice.code_sample}`
+      : `${currentDevice.name} bilan ishlash uchun odatda ${currentDevice.wiring || 'USB / standart OS drayverlari'} ishlatiladi.`;
+  } else if (lower.includes('ulan') || lower.includes('port') || lower.includes('kabel')) {
+    aiChatAnswer.textContent = currentDevice.wiring || currentDevice.how_it_works;
+  } else {
+    aiChatAnswer.textContent = `${currentDevice.name}: ${currentDevice.purpose} (Batafsil AI javobi uchun tepadan Gemini AI kalitini ulang.)`;
+  }
+}
+
+if (aiChatSendBtn) aiChatSendBtn.addEventListener('click', askDeviceQuestion);
+if (aiChatInput) aiChatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') askDeviceQuestion(); });
+
