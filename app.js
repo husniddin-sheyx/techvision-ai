@@ -623,11 +623,46 @@ function stopVisualizer() {
 
 // ---------------- MULTIMEDIA AUDIO / SPEECH SYNTHESIS ----------------
 let synth = window.speechSynthesis;
-let currentUtterance = null;
+let cachedVoices = [];
+let speechQueue = [];
 let isSpeaking = false;
 
+if (synth) {
+  cachedVoices = synth.getVoices();
+  synth.onvoiceschanged = () => {
+    cachedVoices = synth.getVoices();
+  };
+}
+
+function adaptUzbekForTurkishVoice(text) {
+  return text
+    .replace(/o['‘’`]/gi, 'ö')
+    .replace(/g['‘’`]/gi, 'ğ')
+    .replace(/sh/gi, 'ş')
+    .replace(/ch/gi, 'ç')
+    .replace(/x/gi, 'h');
+}
+
+function speakNextChunk(voice, isTurkish) {
+  if (!isSpeaking || speechQueue.length === 0) {
+    stopSpeaking();
+    return;
+  }
+  const chunk = speechQueue.shift();
+  const utter = new SpeechSynthesisUtterance(isTurkish ? adaptUzbekForTurkishVoice(chunk) : chunk);
+  utter.rate = 0.96;
+  utter.pitch = 1.0;
+  if (voice) {
+    utter.voice = voice;
+    utter.lang = voice.lang;
+  }
+  utter.onend = () => speakNextChunk(voice, isTurkish);
+  utter.onerror = () => stopSpeaking();
+  synth.speak(utter);
+}
+
 function toggleSpeech() {
-  if (!currentDevice) return;
+  if (!currentDevice || !synth) return;
 
   if (isSpeaking) {
     stopSpeaking();
@@ -638,49 +673,40 @@ function toggleSpeech() {
     synth.cancel();
   }
 
-  // Prepare full voice text in Uzbek
   let voiceText = `Qurilma: ${currentDevice.name}. `;
   voiceText += `Vazifasi: ${currentDevice.purpose}. `;
   voiceText += `Ishlash prinsipi: ${currentDevice.how_it_works}. `;
   if (currentDevice.structure && currentDevice.structure.length > 0) {
-    voiceText += `Asosiy tuzilishi quyidagi qismlardan iborat: `;
+    voiceText += `Asosiy qismlari: `;
     currentDevice.structure.slice(0, 4).forEach(part => {
       voiceText += `${part.part}. `;
     });
   }
 
-  currentUtterance = new SpeechSynthesisUtterance(voiceText);
-  currentUtterance.rate = 0.95;
-  currentUtterance.pitch = 1.0;
+  const voices = cachedVoices.length ? cachedVoices : synth.getVoices();
+  const uzVoice = voices.find(v => v.lang.toLowerCase().startsWith('uz'));
+  const trVoice = voices.find(v => v.lang.toLowerCase().startsWith('tr'));
+  const enVoice = voices.find(v => v.lang.toLowerCase().startsWith('en'));
+  const chosenVoice = uzVoice || trVoice || enVoice || null;
+  const isTurkish = !uzVoice && Boolean(trVoice);
 
-  // Try to find Uzbek or Russian/Turkish voice for clear natural phonetics
-  const voices = synth.getVoices();
-  const preferredVoice = voices.find(v => v.lang.includes('uz') || v.lang.includes('tr') || v.lang.includes('ru'));
-  if (preferredVoice) {
-    currentUtterance.voice = preferredVoice;
-  }
+  speechQueue = voiceText
+    .split(/(?<=[.!?])\s+/)
+    .map(s => s.trim())
+    .filter(Boolean);
 
-  currentUtterance.onstart = () => {
-    isSpeaking = true;
-    speakIcon.innerHTML = '<i data-lucide="pause" class="icon-sm"></i>';
-    if (window.lucide) lucide.createIcons();
-    speakText.textContent = 'To\'xtatish';
-    audioPulse.classList.add('playing');
-    startVisualizer();
-  };
+  isSpeaking = true;
+  speakIcon.innerHTML = '<i data-lucide="pause" class="icon-sm"></i>';
+  if (window.lucide) lucide.createIcons();
+  speakText.textContent = "To'xtatish";
+  audioPulse.classList.add('playing');
+  startVisualizer();
 
-  currentUtterance.onend = () => {
-    stopSpeaking();
-  };
-
-  currentUtterance.onerror = () => {
-    stopSpeaking();
-  };
-
-  synth.speak(currentUtterance);
+  speakNextChunk(chosenVoice, isTurkish);
 }
 
 function stopSpeaking() {
+  speechQueue = [];
   if (synth && synth.speaking) {
     synth.cancel();
   }
