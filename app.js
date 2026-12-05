@@ -488,6 +488,7 @@ Javobni FAQAT quyidagi JSON formatida qaytaring:
 // ---------------- DISPLAY RESULT IN RIGHT PANEL ----------------
 function displayDeviceDetails(device, aiSourceLabel = '') {
   currentDevice = device;
+  saveToHistory(device);
 
   const aiBadge = document.getElementById('resAiBadge');
   if (aiBadge) {
@@ -1103,10 +1104,64 @@ function updateResistorCalc() {
   if (el) el.addEventListener('change', updateResistorCalc);
 });
 
+// ---------------- RECENT HISTORY (LOCALSTORAGE) ----------------
+const HISTORY_KEY = 'techvision_history_v1';
+let deviceHistory = [];
+try {
+  deviceHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+} catch (e) {
+  deviceHistory = [];
+}
+
+function saveToHistory(device) {
+  if (!device || !device.name) return;
+  deviceHistory = deviceHistory.filter(d => d.name !== device.name);
+  deviceHistory.unshift(device);
+  if (deviceHistory.length > 8) deviceHistory.pop();
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(deviceHistory));
+  } catch (e) {}
+  renderHistory();
+}
+
+function renderHistory() {
+  const bar = document.getElementById('historyBar');
+  const chips = document.getElementById('historyChips');
+  if (!bar || !chips) return;
+  if (deviceHistory.length === 0) {
+    bar.style.display = 'none';
+    return;
+  }
+  bar.style.display = 'block';
+  chips.innerHTML = '';
+  deviceHistory.forEach(dev => {
+    const btn = document.createElement('button');
+    btn.className = 'sample-chip';
+    btn.innerHTML = `<i data-lucide="history" class="icon-xs"></i> ${dev.name}`;
+    btn.addEventListener('click', () => {
+      playSound('beep');
+      displayDeviceDetails(dev);
+    });
+    chips.appendChild(btn);
+  });
+  if (window.lucide) lucide.createIcons();
+}
+
+const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+if (clearHistoryBtn) {
+  clearHistoryBtn.addEventListener('click', () => {
+    deviceHistory = [];
+    localStorage.removeItem(HISTORY_KEY);
+    renderHistory();
+    showToast("Tarix tozalandi.");
+  });
+}
+
 // Initialize default view with external computer monitor
 window.addEventListener('DOMContentLoaded', () => {
   updateApiBtnStatus();
   checkServerGemini();
+  renderHistory();
   const defaultDev = DEVICES_DATABASE.find(d => d.id === 'monitor') || DEVICES_DATABASE[0];
   displayDeviceDetails(defaultDev);
   if (window.lucide) lucide.createIcons();

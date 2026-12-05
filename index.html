@@ -166,6 +166,15 @@
         </div>
       </div>
 
+      <!-- RECENT HISTORY BAR -->
+      <div class="samples-bar" id="historyBar" style="display:none;">
+        <div class="samples-title" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>Oxirgi ko'rilganlar (Tarix)</span>
+          <button id="clearHistoryBtn" style="background:none; border:none; color:var(--text-muted); font-size:0.7rem; cursor:pointer;">Tozalash</button>
+        </div>
+        <div class="samples-chips" id="historyChips"></div>
+      </div>
+
       <!-- SAMPLES / QUICK DEMO CHIPS -->
       <div class="samples-bar">
         <div class="samples-title">Tezkor namuna qurilmalar</div>
@@ -405,9 +414,9 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet" defer></script>
-  <script src="devices_data.js?v=18"></script>
-  <script src="model3d.js?v=18"></script>
-  <script src="app.js?v=18"></script>
+  <script src="devices_data.js?v=19"></script>
+  <script src="model3d.js?v=19"></script>
+  <script src="app.js?v=19"></script>
   <script>
     if (window.lucide) {
       lucide.createIcons();
