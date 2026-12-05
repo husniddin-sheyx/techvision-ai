@@ -364,10 +364,10 @@ async function analyzeImage(dataUrl, silentLive = false) {
     // Python server ishlamayotgan bo'lsa, keyingisiga o'tadi
   }
 
-  // 1. Agar foydalanuvchi Gemini API kalitini kiritgan bo'lsa (Cheksiz onlayn AI):
-  if (geminiApiKey && !silentLive) {
+  // 1. Agar foydalanuvchi yoki serverda Gemini API ulangan bo'lsa:
+  if ((geminiApiKey || serverHasGemini) && !silentLive) {
     try {
-      const res = await callGeminiVision(dataUrl, geminiApiKey);
+      const res = await callGeminiVision(dataUrl);
       if (res) {
         playSound('success');
         displayDeviceDetails(res, 'Gemini Vision AI');
@@ -414,10 +414,38 @@ async function analyzeImage(dataUrl, silentLive = false) {
   showToast("Qurilma aniq tanilmadi. Aniqroq rasm yuklang yoki Gemini API kalitini kiriting.", 4500);
 }
 
+let serverHasGemini = false;
+async function checkServerGemini() {
+  if (window.location.protocol === 'file:') return;
+  try {
+    const r = await fetch('/api/gemini-status');
+    if (r.ok) {
+      const d = await r.json();
+      serverHasGemini = Boolean(d.configured);
+      updateApiBtnStatus();
+    }
+  } catch (e) {}
+}
+
+async function fetchGeminiAPI(requestBody) {
+  const url = geminiApiKey
+    ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`
+    : '/api/gemini';
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(requestBody)
+  });
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Gemini API xatosi (${response.status}): ${errText}`);
+  }
+  return response.json();
+}
+
 // Call Google Gemini Vision API
-async function callGeminiVision(dataUrl, apiKey) {
+async function callGeminiVision(dataUrl) {
   const base64Data = dataUrl.split(',')[1];
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
 
   const prompt = `Siz texnik qurilmalar, kompyuter jihozlari va elektronika bo'yicha kuchli mutaxassissiz. 
 Ushbu rasmdagi texnik qurilma yoki elektron komponentni aniqlang.
@@ -451,18 +479,7 @@ Javobni FAQAT quyidagi JSON formatida qaytaring:
     }]
   };
 
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(requestBody)
-  });
-
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`Gemini API xatosi (${response.status}): ${errText}`);
-  }
-
-  const json = await response.json();
+  const json = await fetchGeminiAPI(requestBody);
   const textOutput = json.candidates[0].content.parts[0].text;
   const cleaned = textOutput.replace(/```json/g, '').replace(/```/g, '').trim();
   return JSON.parse(cleaned);
@@ -807,9 +824,8 @@ async function searchOnlineDevice(query) {
   showToast(`"${query}" bo'yicha onlayn ma'lumot qidirilmoqda...`);
 
   // 1. Agar Gemini API ulangan bo'lsa, to'liq o'zbekcha pasport yaratish
-  if (geminiApiKey) {
+  if (geminiApiKey || serverHasGemini) {
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`;
       const prompt = `Siz texnik qurilmalar va IT bo'yicha mutaxassissiz. "${query}" qurilmasi haqida FAQAT JSON formatida javob bering:
 {
   "id": "generic",
@@ -824,19 +840,12 @@ async function searchOnlineDevice(query) {
   "wiring": "Ulanish tartibi",
   "code_sample": "// ${query} uchun namuna"
 }`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-      });
-      if (res.ok) {
-        const json = await res.json();
-        const txt = json.candidates[0].content.parts[0].text.replace(/```json/g, '').replace(/```/g, '').trim();
-        const parsed = JSON.parse(txt);
-        playSound('success');
-        displayDeviceDetails(parsed, 'Gemini AI Qidiruv');
-        return;
-      }
+      const json = await fetchGeminiAPI({ contents: [{ parts: [{ text: prompt }] }] });
+      const txt = json.candidates[0].content.parts[0].text.replace(/```json/g, '').replace(/```/g, '').trim();
+      const parsed = JSON.parse(txt);
+      playSound('success');
+      displayDeviceDetails(parsed, 'Gemini AI Qidiruv');
+      return;
     } catch (e) {
       console.warn("Gemini search xatosi:", e);
     }
@@ -1015,15 +1024,16 @@ saveApiKeyBtn.addEventListener('click', () => {
   localStorage.setItem('techvision_gemini_key', geminiApiKey);
   settingsModal.style.display = 'none';
   updateApiBtnStatus();
+  checkServerGemini();
   showToast(geminiApiKey ? "Gemini API kalit ulandi!" : "API kalit o'chirildi.");
 });
 
 function updateApiBtnStatus() {
   if (!openSettingsBtn) return;
   const label = openSettingsBtn.querySelector('span');
-  if (geminiApiKey) {
+  if (geminiApiKey || serverHasGemini) {
     openSettingsBtn.classList.add('btn-live-active');
-    if (label) label.textContent = 'Gemini AI: Ulangan';
+    if (label) label.textContent = serverHasGemini && !geminiApiKey ? 'Gemini AI: Server' : 'Gemini AI: Ulangan';
   } else {
     openSettingsBtn.classList.remove('btn-live-active');
     if (label) label.textContent = 'Gemini AI API';
@@ -1096,6 +1106,7 @@ function updateResistorCalc() {
 // Initialize default view with external computer monitor
 window.addEventListener('DOMContentLoaded', () => {
   updateApiBtnStatus();
+  checkServerGemini();
   const defaultDev = DEVICES_DATABASE.find(d => d.id === 'monitor') || DEVICES_DATABASE[0];
   displayDeviceDetails(defaultDev);
   if (window.lucide) lucide.createIcons();
@@ -1114,20 +1125,12 @@ async function askDeviceQuestion() {
   aiChatAnswer.style.display = 'block';
   aiChatAnswer.textContent = "Javob tayyorlanmoqda...";
 
-  if (geminiApiKey) {
+  if (geminiApiKey || serverHasGemini) {
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`;
       const prompt = `Foydalanuvchi "${currentDevice.name}" (${currentDevice.en_name || ''}) qurilmasi haqida so'ramoqda: "${q}". O'zbek tilida qisqa, aniq va amaliy (agar kerak bo'lsa dasturlash kodi bilan) javob bering.`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-      });
-      if (res.ok) {
-        const json = await res.json();
-        aiChatAnswer.textContent = json.candidates[0].content.parts[0].text;
-        return;
-      }
+      const json = await fetchGeminiAPI({ contents: [{ parts: [{ text: prompt }] }] });
+      aiChatAnswer.textContent = json.candidates[0].content.parts[0].text;
+      return;
     } catch (e) {
       console.warn("AI Chat xatosi:", e);
     }

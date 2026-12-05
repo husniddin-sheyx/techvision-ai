@@ -9,6 +9,8 @@ import base64
 import io
 import json
 import os
+import urllib.request
+import urllib.error
 from pathlib import Path
 
 import numpy as np
@@ -93,6 +95,35 @@ def predict():
         "id": predicted_id,
         "confidence": round(confidence, 4),
     })
+
+
+@app.route("/api/gemini-status", methods=["GET"])
+def gemini_status():
+    has_key = bool(os.environ.get("GEMINI_API_KEY", "").strip())
+    return jsonify({"configured": has_key})
+
+
+@app.route("/api/gemini", methods=["POST"])
+def gemini_proxy():
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return jsonify({"error": "Serverda GEMINI_API_KEY sozlanmagan"}), 503
+
+    payload = request.get_json(silent=True) or {}
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return jsonify(json.loads(resp.read().decode("utf-8")))
+    except urllib.error.HTTPError as e:
+        return jsonify({"error": e.read().decode("utf-8", errors="ignore")}), e.code
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 
 load_trained_model()
